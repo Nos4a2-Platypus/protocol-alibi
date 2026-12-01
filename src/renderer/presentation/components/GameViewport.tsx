@@ -83,9 +83,10 @@ export function GameViewport({ coordinator, audio }: GameViewportProps) {
                 </div>
             )}
 
-            {scene.kind === 'choice' && (
+           {scene.kind === 'choice' && (
                 <ChoiceOverlay
                     choices={scene.choices}
+                    flags={snapshot.gameState.flags}
                     osUsername={snapshot.osUsername}
                     onSelect={(id) => void coordinator.selectChoice(id)}
                 />

@@ -7,7 +7,8 @@ import type { MetaFileEntry, WorkspaceWatchEvent } from '../../shared/dto/MetaFi
 
 export class WorkspaceSandboxService implements IWorkspaceSandbox {
     private readonly rootPath: string;
-    private internalWriteLock = false;
+    private activeWriteCount = 0;
+    private lockReleaseTimer: NodeJS.Timeout | null = null;
 
     constructor(baseDirectory: string) {
         this.rootPath = path.resolve(baseDirectory, 'workspace');
@@ -37,28 +38,24 @@ export class WorkspaceSandboxService implements IWorkspaceSandbox {
     public async writeFile(fileName: string, content: string): Promise<void> {
         await this.initialize();
         const targetPath = this.resolveSafeFilePath(fileName);
-        this.internalWriteLock = true;
+        this.acquireWriteLock();
         try {
             await fs.writeFile(targetPath, content, 'utf-8');
         } finally {
-            setTimeout(() => {
-                this.internalWriteLock = false;
-            }, 150);
+            this.releaseWriteLock();
         }
     }
 
     public async deleteFile(fileName: string): Promise<boolean> {
         const targetPath = this.resolveSafeFilePath(fileName);
-        this.internalWriteLock = true;
+        this.acquireWriteLock();
         try {
             await fs.unlink(targetPath);
             return true;
         } catch {
             return false;
         } finally {
-            setTimeout(() => {
-                this.internalWriteLock = false;
-            }, 150);
+            this.releaseWriteLock();
         }
     }
 
@@ -71,7 +68,7 @@ export class WorkspaceSandboxService implements IWorkspaceSandbox {
         fsSync.mkdirSync(this.rootPath, { recursive: true });
         let timer: NodeJS.Timeout | null = null;
         const watcher = fsSync.watch(this.rootPath, (eventType, rawName) => {
-            if (this.internalWriteLock || !rawName) {
+            if (this.isWriteLocked() || !rawName) {
                 return;
             }
             if (timer) {
@@ -85,8 +82,36 @@ export class WorkspaceSandboxService implements IWorkspaceSandbox {
             if (timer) {
                 clearTimeout(timer);
             }
+            if (this.lockReleaseTimer) {
+                clearTimeout(this.lockReleaseTimer);
+                this.lockReleaseTimer = null;
+            }
             watcher.close();
         };
+    }
+
+    private acquireWriteLock(): void {
+        if (this.lockReleaseTimer) {
+            clearTimeout(this.lockReleaseTimer);
+            this.lockReleaseTimer = null;
+        }
+        this.activeWriteCount += 1;
+    }
+
+    private releaseWriteLock(): void {
+        this.activeWriteCount = Math.max(0, this.activeWriteCount - 1);
+        if (this.activeWriteCount === 0) {
+            if (this.lockReleaseTimer) {
+                clearTimeout(this.lockReleaseTimer);
+            }
+            this.lockReleaseTimer = setTimeout(() => {
+                this.lockReleaseTimer = null;
+            }, 220);
+        }
+    }
+
+    private isWriteLocked(): boolean {
+        return this.activeWriteCount > 0 || this.lockReleaseTimer !== null;
     }
 
     private async emitWatchUpdate(

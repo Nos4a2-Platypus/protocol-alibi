@@ -83,6 +83,9 @@
         <module path="src/renderer/presentation/components/SpritePortraitImage.tsx">
             <export>useExternalSpriteSrc, SpritePortraitImage: zero-flicker PNG loader from ./sprites/ with emotion filter &amp; SVG fallback</export>
         </module>
+        <module path="src/renderer/presentation/components/ProceduralBackground.tsx">
+            <export>ProceduralBackground: layered atmospheric SVG scenes with automatic ./backgrounds/ PNG override</export>
+        </module>
         <module path="src/renderer/domain/types/GameStateTypes.ts">
             <interface>IGameState, IMetaMemoryState, EngineViewSnapshot</interface>
         </module>

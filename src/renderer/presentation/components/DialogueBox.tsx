@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CharacterId } from '../../domain/types/CharacterTypes';
 
 interface DialogueBoxProps {
@@ -19,9 +19,22 @@ const SPEAKER_NAMES: Record<CharacterId, string> = {
     narrator: 'Рассказчик'
 };
 
-export function DialogueBox(props: DialogueBoxProps) {
-    const resolvedText = props.rawText.replaceAll('{USERNAME}', props.osUsername);
+export function DialogueBox({
+    speakerId,
+    speakerNameOverride,
+    rawText,
+    osUsername,
+    isCrossExamIntro,
+    onAdvance,
+    onTypeTick
+}: DialogueBoxProps) {
+    const resolvedText = rawText.replaceAll('{USERNAME}', osUsername);
     const [visibleChars, setVisibleChars] = useState(0);
+
+    const onAdvanceRef = useRef(onAdvance);
+    onAdvanceRef.current = onAdvance;
+    const onTypeTickRef = useRef(onTypeTick);
+    onTypeTickRef.current = onTypeTick;
 
     useEffect(() => {
         setVisibleChars(0);
@@ -34,25 +47,28 @@ export function DialogueBox(props: DialogueBoxProps) {
         const timer = window.setTimeout(() => {
             setVisibleChars((prev) => prev + 1);
             if (visibleChars % 3 === 0) {
-                props.onTypeTick();
+                onTypeTickRef.current();
             }
         }, 18);
         return () => window.clearTimeout(timer);
-    }, [visibleChars, resolvedText, props]);
+    }, [visibleChars, resolvedText]);
 
     const handleInteract = useCallback(() => {
-        if (props.isCrossExamIntro) {
+        if (isCrossExamIntro) {
             return;
         }
         if (visibleChars < resolvedText.length) {
             setVisibleChars(resolvedText.length);
             return;
         }
-        props.onAdvance();
-    }, [props, visibleChars, resolvedText.length]);
+        onAdvanceRef.current();
+    }, [isCrossExamIntro, visibleChars, resolvedText.length]);
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
+            if (isCrossExamIntro) {
+                return;
+            }
             if (event.code === 'Space' || event.code === 'Enter') {
                 event.preventDefault();
                 handleInteract();
@@ -60,15 +76,15 @@ export function DialogueBox(props: DialogueBoxProps) {
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [handleInteract]);
+    }, [handleInteract, isCrossExamIntro]);
 
-    const speakerLabel = props.speakerNameOverride ?? SPEAKER_NAMES[props.speakerId];
+    const speakerLabel = speakerNameOverride ?? SPEAKER_NAMES[speakerId];
 
     return (
         <div className="dialogue-box" onClick={handleInteract}>
             <div className="speaker-tag">{speakerLabel}</div>
             <div className="dialogue-text">{resolvedText.slice(0, visibleChars)}</div>
-            {!props.isCrossExamIntro && (
+            {!isCrossExamIntro && (
                 <div className="dialogue-hint">
                     {visibleChars < resolvedText.length ? 'Клик — ускорить текст' : 'Клик или Пробел — далее ▶'}
                 </div>

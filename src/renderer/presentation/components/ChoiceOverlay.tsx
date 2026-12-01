@@ -2,11 +2,16 @@ import type { ChoiceOption } from '../../domain/types/SceneTypes';
 
 interface ChoiceOverlayProps {
     choices: readonly ChoiceOption[];
+    flags: readonly string[];
     osUsername: string;
     onSelect: (choiceId: string) => void;
 }
 
-export function ChoiceOverlay({ choices, osUsername, onSelect }: ChoiceOverlayProps) {
+export function ChoiceOverlay({ choices, flags, osUsername, onSelect }: ChoiceOverlayProps) {
+    const visibleChoices = choices.filter(
+        (choice) => !choice.requiredFlag || flags.includes(choice.requiredFlag)
+    );
+
     return (
         <div
             style={{
@@ -22,7 +27,7 @@ export function ChoiceOverlay({ choices, osUsername, onSelect }: ChoiceOverlayPr
                 background: 'rgba(10, 5, 14, 0.48)'
             }}
         >
-            {choices.map((choice) => (
+            {visibleChoices.map((choice) => (
                 <button
                     key={choice.id}
                     className={`btn ${choice.isMetaTampered ? 'btn-danger glitch-active' : ''}`}

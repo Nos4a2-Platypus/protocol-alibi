@@ -1,7 +1,7 @@
 import type { SceneNode } from '../../domain/types/SceneTypes';
 
 export const ACT_ONE_SCENES: readonly SceneNode[] = [
-    {
+   {
         id: 'act1_01',
         kind: 'dialogue',
         act: 1,
@@ -13,7 +13,6 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
             { id: 'kir', emotion: 'smile', slot: 'right', highlighted: true, corruptionLevel: 0 }
         ],
         speakerId: 'mira',
-        addEvidenceIds: ['ev_watch_broken', 'ev_chalk_receipt', 'ev_window_latch'],
         text: 'Акт 1: «Дело №1 — Комната без выхода». Осмотри кабинет и изучи все вещественные доказательства перед допросом Кира!',
         nextSceneId: 'inv_act1_hub'
     },
@@ -66,6 +65,7 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         promptText: 'Три ошибки подряд! Мира закрывает папку с Делом №1 — алиби Кира не удалось опровергнуть.',
         choices: [
             { id: 'retry_a1a', label: 'Перезапустить допрос Дела №1 (Доверие 3/3)', nextSceneId: 'act1_02' },
+            { id: 'reinvestigate_a1a', label: 'Вернуться к осмотру кабинета Дела №1', nextSceneId: 'inv_act1_hub' },
             { id: 'abort_a1a', label: 'Прервать заседание и выйти в меню', nextSceneId: 'end_gameover_abort' }
         ]
     },

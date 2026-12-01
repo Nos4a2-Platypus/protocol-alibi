@@ -48,14 +48,23 @@ export class PresentEvidenceUseCase {
                 ...state,
                 solvedCrossExams: [...new Set([...state.solvedCrossExams, scene.id])]
             };
-            return this.advanceUseCase.transitionToScene(targetId, solvedState, meta, username);
+            const updatedMeta: IMetaMemoryState =
+                statement.requiresDeletedFile?.toLowerCase() === 'mira.chr' && !meta.miraDeletedByPlayer
+                    ? { ...meta, miraDeletedByPlayer: true }
+                    : meta;
+            return this.advanceUseCase.transitionToScene(targetId, solvedState, updatedMeta, username);
         }
 
         this.audio.playSfx(result.missingDiskDeletion ? 'glitch' : 'penalty');
         if (result.missingDiskDeletion) {
+            const transition = await this.advanceUseCase.transitionToScene(
+                scene.wrongEvidenceNextId,
+                state,
+                meta,
+                username
+            );
             return {
-                gameState: state,
-                metaMemory: meta,
+                ...transition,
                 notification: result.feedbackMessage
             };
         }

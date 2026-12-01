@@ -81,11 +81,11 @@ export class AdvanceDialogueUseCase {
             this.stateRepo.saveGameState(updatedState);
         }
         this.stateRepo.saveMetaMemory(updatedMeta);
-        const addedCount = nextScene.addEvidenceIds?.length ?? 0;
+        const newlyAddedCount = updatedState.evidenceIds.length - state.evidenceIds.length;
         return {
             gameState: updatedState,
             metaMemory: updatedMeta,
-            notification: addedCount > 0 ? 'Получена новая улика в инвентарь' : null
+            notification: newlyAddedCount > 0 ? 'Получена новая улика в инвентарь' : null
         };
     }
 
@@ -104,11 +104,22 @@ export class AdvanceDialogueUseCase {
                 username,
                 nextMeta
             );
-            nextMeta = {
-                ...nextMeta,
-                kirDeleted: nextMeta.kirDeleted || directiveResult.kirDeleted,
-                actReached: Math.max(nextMeta.actReached, directiveResult.actReached) as 0 | 1 | 2
-            };
+            if (scene.metaDirective === 'RESET_WORKSPACE') {
+                nextMeta = {
+                    ...nextMeta,
+                    actReached: 0,
+                    kirDeleted: false,
+                    miraDeletedByPlayer: false
+                };
+            } else {
+                nextMeta = {
+                    ...nextMeta,
+                    kirDeleted: nextMeta.kirDeleted || directiveResult.kirDeleted,
+                    miraDeletedByPlayer:
+                        nextMeta.miraDeletedByPlayer || directiveResult.miraDeletedByPlayer,
+                    actReached: Math.max(nextMeta.actReached, directiveResult.actReached) as 0 | 1 | 2
+                };
+            }
         }
         return nextMeta;
     }
@@ -116,10 +127,20 @@ export class AdvanceDialogueUseCase {
     private mergeSceneIntoState(scene: SceneNode, state: IGameState): IGameState {
         const evidenceIds = [...new Set([...state.evidenceIds, ...(scene.addEvidenceIds ?? [])])];
         const flags = [...new Set([...state.flags, ...(scene.setFlags ?? [])])];
-        const entryText = scene.kind === 'dialogue' ? scene.text : scene.kind === 'choice' ? scene.promptText : scene.introText;
+        const entryText =
+            scene.kind === 'dialogue'
+                ? scene.text
+                : scene.kind === 'choice'
+                ? scene.promptText
+                : scene.introText;
         const speakerLabel = scene.speakerNameOverride ?? scene.speakerId;
+        const isRetryFromPenalty =
+            scene.kind === 'cross_exam' && state.currentSceneId === scene.wrongEvidenceNextId;
+        const isStartingNewCrossExam = scene.kind === 'cross_exam' && !isRetryFromPenalty;
         const restoredStability =
-            state.stability <= 0 || scene.act !== state.act ? 3 : state.stability;
+            state.stability <= 0 || scene.act !== state.act || isStartingNewCrossExam
+                ? 3
+                : state.stability;
         return {
             ...state,
             currentSceneId: scene.id,

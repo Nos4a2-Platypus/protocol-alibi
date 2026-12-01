@@ -49,13 +49,18 @@ export class MetaDirectorService implements IMetaDirector {
                 await this.writeLikaSos(username);
                 return meta;
             case 'DELETE_KIR_FILE':
-                return this.purgeKirEntity();
+                return this.purgeKirEntity(meta);
             case 'WRITE_MIRA_PROTOCOL':
                 await this.writeMiraProtocol(username);
                 return meta;
             case 'RESET_WORKSPACE':
                 await this.resetWorkspace(username);
-                return meta;
+                return {
+                    ...meta,
+                    actReached: 0,
+                    kirDeleted: false,
+                    miraDeletedByPlayer: false
+                };
             default:
                 return meta;
         }
@@ -84,7 +89,7 @@ export class MetaDirectorService implements IMetaDirector {
         );
     }
 
-    private async purgeKirEntity(): Promise<IMetaMemoryState> {
+    private async purgeKirEntity(meta: IMetaMemoryState): Promise<IMetaMemoryState> {
         await this.ipc.shakeWindow(14);
         await this.ipc.deleteWorkspaceFile('kir.chr');
         await this.ipc.showSystemAlert({
@@ -94,7 +99,7 @@ export class MetaDirectorService implements IMetaDirector {
         });
         await this.ipc.setWindowTitle('Протокол: [ТОЛЬКО_МЫ]');
         return {
-            ...this.baseActTwoMeta(),
+            ...meta,
             kirDeleted: true,
             actReached: 2
         };
@@ -111,16 +116,5 @@ export class MetaDirectorService implements IMetaDirector {
                 'Я буду ждать прямо здесь.'
             ].join('\n')
         );
-    }
-
-    private baseActTwoMeta(): IMetaMemoryState {
-        return {
-            cycleCount: 1,
-            actReached: 2,
-            kirDeleted: true,
-            miraDeletedByPlayer: false,
-            playerInspectedWorkspace: false,
-            unlockedEndings: []
-        };
     }
 }

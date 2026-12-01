@@ -76,8 +76,10 @@ export function SpritePortraitImage(props: SpritePortraitImageProps) {
             alt={props.id}
             draggable={false}
             style={{
-                height: 510,
-                maxWidth: 440,
+                height: '72vh',
+                minHeight: 460,
+                maxHeight: 740,
+                maxWidth: '34vw',
                 objectFit: 'contain',
                 objectPosition: 'bottom center',
                 filter,

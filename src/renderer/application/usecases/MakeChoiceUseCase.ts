@@ -28,7 +28,11 @@ export class MakeChoiceUseCase {
         if (!scene || scene.kind !== 'choice') {
             return { gameState: state, metaMemory: meta, notification: null };
         }
-        const choice = scene.choices.find((item) => item.id === choiceId);
+        const choice = scene.choices.find(
+            (item) =>
+                item.id === choiceId &&
+                (!item.requiredFlag || state.flags.includes(item.requiredFlag))
+        );
         if (!choice) {
             return { gameState: state, metaMemory: meta, notification: null };
         }

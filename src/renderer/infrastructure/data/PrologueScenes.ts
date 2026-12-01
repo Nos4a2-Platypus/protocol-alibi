@@ -167,7 +167,7 @@ export const PROLOGUE_SCENES: readonly SceneNode[] = [
         text: 'Правильный выбор! Порядок в уликах спасёт, даже если кто-то начнёт подменять факты.',
         nextSceneId: 'pro_08'
     },
-    {
+   {
         id: 'pro_08',
         kind: 'dialogue',
         act: 0,
@@ -181,7 +181,7 @@ export const PROLOGUE_SCENES: readonly SceneNode[] = [
             { id: 'mira', emotion: 'smile', slot: 'right', highlighted: false, corruptionLevel: 0 }
         ],
         speakerId: 'lika',
-        text: 'Постойте... почему в свежесозданном уставе в папке ./workspace/ уже записано имя пользователя «{USERNAME}»? Мира, это ты добавила? Ладно... переходим к Акту 1.',
-        nextSceneId: 'act1_01'
+        text: 'Постойте... почему в свежесозданном уставе в папке ./workspace/ уже записано имя пользователя «{USERNAME}»? Мира, это ты добавила? Ладно... давай сначала соберём Протокол дня перед Актом 1.',
+        nextSceneId: 'poem_act1_1'
     }
 ];

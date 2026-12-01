@@ -182,8 +182,8 @@ function renderMouth(emotion: CharacterEmotion) {
 }
 
 function slotTransform(slot: CharacterSlot): string {
-    if (slot === 'left') return 'translateX(-305px)';
-    if (slot === 'right') return 'translateX(305px)';
+    if (slot === 'left') return 'translateX(-320px)';
+    if (slot === 'right') return 'translateX(320px)';
     return 'translateX(0px)';
 }
 
@@ -196,9 +196,9 @@ export function CharacterPortrait({ character }: { character: CharacterStageStat
 
     const wrapperStyle = {
         position: 'absolute' as const,
-        bottom: 122,
-        transform: `${slotTransform(character.slot)} ${character.highlighted ? 'scale(1.03)' : 'scale(0.94)'}`,
-        filter: character.highlighted ? 'brightness(1)' : 'brightness(0.64)',
+        bottom: 0,
+        transform: `${slotTransform(character.slot)} translateY(${character.highlighted ? -6 : 6}px) ${character.highlighted ? 'scale(1.02)' : 'scale(0.94)'}`,
+        filter: character.highlighted ? 'brightness(1)' : 'brightness(0.62)',
         transition: 'transform 0.25s ease, filter 0.25s ease',
         pointerEvents: 'none' as const
     };
