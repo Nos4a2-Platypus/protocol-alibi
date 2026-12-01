@@ -187,22 +187,36 @@ function slotTransform(slot: CharacterSlot): string {
 }
 
 export function CharacterPortrait({ character }: { character: CharacterStageState }) {
+    const spriteSrc = useExternalSpriteSrc(character.id, character.emotion);
     const profile = CHARACTER_VISUALS[character.id];
     const hairGradId = `hair_${character.id}`;
     const irisGradId = `iris_${character.id}`;
     const shiftX = character.corruptionLevel > 0.45 ? 3 : 0;
 
+    const wrapperStyle = {
+        position: 'absolute' as const,
+        bottom: 122,
+        transform: `${slotTransform(character.slot)} ${character.highlighted ? 'scale(1.03)' : 'scale(0.94)'}`,
+        filter: character.highlighted ? 'brightness(1)' : 'brightness(0.64)',
+        transition: 'transform 0.25s ease, filter 0.25s ease',
+        pointerEvents: 'none' as const
+    };
+
+    if (spriteSrc) {
+        return (
+            <div style={wrapperStyle}>
+                <SpritePortraitImage
+                    src={spriteSrc}
+                    id={character.id}
+                    emotion={character.emotion}
+                    corruptionLevel={character.corruptionLevel}
+                />
+            </div>
+        );
+    }
+
     return (
-        <div
-            style={{
-                position: 'absolute',
-                bottom: 122,
-                transform: `${slotTransform(character.slot)} ${character.highlighted ? 'scale(1.03)' : 'scale(0.94)'}`,
-                filter: character.highlighted ? 'brightness(1)' : 'brightness(0.64)',
-                transition: 'transform 0.25s ease, filter 0.25s ease',
-                pointerEvents: 'none'
-            }}
-        >
+        <div style={wrapperStyle}>
             <svg width="380" height="460" viewBox="0 0 380 460" style={{ transform: `translateX(${shiftX}px)` }}>
                 <defs>
                     <linearGradient id={hairGradId} x1="0" y1="0" x2="0" y2="1">
