@@ -79,14 +79,14 @@ export function MainMenu(props: MainMenuProps) {
                     <button className="btn" onClick={props.onContinue}>▶ Продолжить расследование</button>
                 )}
                 <button className="btn btn-danger" onClick={() => props.onStartNew(false)}>
-                    {isCorrupted ? '▶ Войти в Акт 2' : '▶ Начать новую игру'}
+                    {isCorrupted ? '▶ Войти в Акт 2 (продолжить цикл)' : '▶ Начать новую игру'}
                 </button>
                 <button className="btn" onClick={props.onOpenWorkspace}>
                     📁 Открыть папку ./workspace/
                 </button>
                 {(props.meta.kirDeleted || props.meta.cycleCount > 0) && (
                     <button className="btn" onClick={() => props.onStartNew(true)}>
-                        ↺ Полный сброс цикла и восстановление ./workspace/
+                        ↺ Сбросить всё и начать Пролог (восстановить .chr)
                     </button>
                 )}
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>

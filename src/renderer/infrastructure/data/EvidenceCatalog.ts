@@ -38,6 +38,13 @@ const EVIDENCE_ITEMS: readonly IEvidenceItem[] = [
         isMetaEvidence: false
     },
     {
+        id: 'ev_door_keycard',
+        title: 'Лог электронного замка',
+        description: 'Странная распечатка из реквизита: в 21:08 дверь кабинета была отперта снаружи ключом с именем {USERNAME}.',
+        sourceLabel: 'Скрытый реквизит',
+        isMetaEvidence: true
+    },
+    {
         id: 'ev_kir_note',
         title: 'Файл kir_last_note.txt',
         description: 'Записка из ./workspace/: «Мира стирает тех, кто замечает пути на диске. Код: 404-АЛИБИ».',

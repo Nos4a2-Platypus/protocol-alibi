@@ -29,7 +29,22 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         ],
         speakerId: 'lika',
         text: 'Н-нет... Арбитр... она стёрла kir.chr с диска... Лови системный журнал и прямую ссылку на mira.chr в ./workspace/! Докажи ей ложь в показаниях!',
-        nextSceneId: 'act2_03'
+        nextSceneId: 'act2_02b'
+    },
+    {
+        id: 'act2_02b',
+        kind: 'choice',
+        act: 2,
+        background: 'corrupted_void',
+        music: 'act2_drone',
+        glitchIntensity: 0.6,
+        characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.5 }],
+        speakerId: 'mira',
+        promptText: 'Лика просто переутомилась от репетиций, {USERNAME}. Ты ведь останешься до конца сценария и не будешь слушать её бред?',
+        choices: [
+            { id: 'obey_mira', label: 'Согласиться с Мирой', nextSceneId: 'act2_03' },
+            { id: 'rebel_mira', label: '[ПОМЕХА] Потребовать правды о kir.chr', nextSceneId: 'act2_03', isMetaTampered: true }
+        ]
     },
     {
         id: 'act2_03',
@@ -59,7 +74,23 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
             }
         ],
         defaultSuccessNextId: 'act2_04',
-        wrongEvidenceNextId: 'act2_fail_1'
+        wrongEvidenceNextId: 'act2_fail_1',
+        exhaustedStabilityNextId: 'ce_gameover_2a'
+    },
+    {
+        id: 'ce_gameover_2a',
+        kind: 'choice',
+        act: 2,
+        background: 'corrupted_void',
+        music: 'act2_drone',
+        glitchIntensity: 0.85,
+        characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.7 }],
+        speakerId: 'mira',
+        promptText: 'Три ошибки, {USERNAME}. Теперь доказательства больше не действуют — ты остался в моём сценарии навсегда.',
+        choices: [
+            { id: 'retry_a2a', label: '[ВЗЛОМ] Откатить поток и повторить допрос (Доверие 3/3)', nextSceneId: 'act2_03', isMetaTampered: true },
+            { id: 'abort_a2a', label: 'Отключить сессию', nextSceneId: 'end_gameover_abort' }
+        ]
     },
     {
         id: 'act2_fail_1',
@@ -115,7 +146,23 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
             }
         ],
         defaultSuccessNextId: 'act2_true_break',
-        wrongEvidenceNextId: 'act2_soft_hint'
+        wrongEvidenceNextId: 'act2_soft_hint',
+        exhaustedStabilityNextId: 'ce_gameover_2b'
+    },
+    {
+        id: 'ce_gameover_2b',
+        kind: 'choice',
+        act: 2,
+        background: 'corrupted_void',
+        music: 'act2_drone',
+        glitchIntensity: 0.9,
+        characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.85 }],
+        speakerId: 'mira',
+        promptText: 'Ты потратил все попытки, так и не сломав замок 4-й стены. Попробуешь дотянуться до файла mira.chr ещё раз?',
+        choices: [
+            { id: 'retry_a2b', label: '[ПЕРЕЗАГРУЗКА] Вернуться к финальному рубежу (Доверие 3/3)', nextSceneId: 'act2_05', isMetaTampered: true },
+            { id: 'abort_a2b', label: 'Сдаться и выйти в меню', nextSceneId: 'end_gameover_abort' }
+        ]
     },
     {
         id: 'act2_soft_hint',
@@ -206,6 +253,20 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         isEnding: true,
         endingTitle: 'Концовка Б: Чистый лист клуба',
         text: 'Все файлы ./workspace/*.chr восстановлены, но в мета-памяти уже навсегда остался след первого цикла. Спасибо за игру в «Протокол: Алиби»!',
+        nextSceneId: null
+    },
+    {
+        id: 'end_gameover_abort',
+        kind: 'dialogue',
+        act: 2,
+        background: 'corrupted_void',
+        music: 'silent',
+        sfx: 'glitch',
+        glitchIntensity: 0.8,
+        characters: [],
+        speakerId: 'system',
+        speakerNameOverride: 'СЕССИЯ ПРЕРВАНА',
+        text: 'Арбитраж остановлен из-за критической потери доверия. Возврат в главное меню.',
         nextSceneId: null
     }
 ];

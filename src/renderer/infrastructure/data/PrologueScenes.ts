@@ -8,9 +8,10 @@ export const PROLOGUE_SCENES: readonly SceneNode[] = [
         background: 'club_warm',
         music: 'cozy_club',
         glitchIntensity: 0,
+        windowTitle: 'Клуб детективных историй «Алиби»',
         characters: [{ id: 'mira', emotion: 'happy', slot: 'center', highlighted: true, corruptionLevel: 0 }],
         speakerId: 'mira',
-        text: 'Добро пожаловать в наш литературно-детективный клуб «Алиби»! Здесь мы пишем пьесы, а ты — наш новый Арбитр.',
+        text: 'Добро пожаловать в наш литературно-детективный клуб «Алиби»! За окном тёплый закат, на доске — новое дело, а ты — наш долгожданный Арбитр.',
         nextSceneId: 'pro_02'
     },
     {
@@ -79,7 +80,24 @@ export const PROLOGUE_SCENES: readonly SceneNode[] = [
             }
         ],
         defaultSuccessNextId: 'pro_05',
-        wrongEvidenceNextId: 'pro_fail'
+        wrongEvidenceNextId: 'pro_fail',
+        exhaustedStabilityNextId: 'ce_gameover_0'
+    },
+    {
+        id: 'ce_gameover_0',
+        kind: 'choice',
+        act: 0,
+        background: 'club_warm',
+        music: 'unease',
+        glitchIntensity: 0.25,
+        characters: [{ id: 'lika', emotion: 'sad', slot: 'center', highlighted: true, corruptionLevel: 0.1 }],
+        speakerId: 'system',
+        speakerNameOverride: 'АРБИТРАЖ ПРОВАЛЕН',
+        promptText: 'Все 3 попытки доверия исчерпаны! Лика расстроена — похоже, логическая цепочка распалась.',
+        choices: [
+            { id: 'retry_pro', label: 'Пересмотреть улики и повторить допрос (Доверие 3/3)', nextSceneId: 'pro_04' },
+            { id: 'abort_pro', label: 'Завершить сессию и выйти в меню', nextSceneId: 'end_gameover_abort' }
+        ]
     },
     {
         id: 'pro_fail',

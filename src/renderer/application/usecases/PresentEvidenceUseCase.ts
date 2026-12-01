@@ -60,17 +60,24 @@ export class PresentEvidenceUseCase {
             };
         }
 
-        const nextStability = Math.max(1, state.stability - 1);
+        const nextStability = Math.max(0, state.stability - 1);
         const penalizedState: IGameState = { ...state, stability: nextStability };
+        const targetFailScene =
+            nextStability <= 0
+                ? scene.exhaustedStabilityNextId ?? scene.wrongEvidenceNextId
+                : scene.wrongEvidenceNextId;
         const transition = await this.advanceUseCase.transitionToScene(
-            scene.wrongEvidenceNextId,
+            targetFailScene,
             penalizedState,
             meta,
             username
         );
         return {
             ...transition,
-            notification: result.feedbackMessage
+            notification:
+                nextStability <= 0
+                    ? 'Доверие исчерпано (0/3)! Допрос провален!'
+                    : result.feedbackMessage
         };
     }
 }

@@ -69,7 +69,10 @@
             <interface>IEvidenceItem { id, title, description, sourceLabel, isMetaEvidence, linkedFileName? }</interface>
         </module>
         <module path="src/renderer/domain/types/SceneTypes.ts">
-            <types>BackgroundId, MusicTrackId, SfxId, MetaDirectiveType, SceneNode, DialogueSceneNode, ChoiceSceneNode, CrossExamSceneNode</types>
+            <types>BackgroundId, MusicTrackId, SfxId, MetaDirectiveType, SceneNode, DialogueSceneNode, ChoiceSceneNode, CrossExamSceneNode (includes exhaustedStabilityNextId)</types>
+        </module>
+        <module path="src/renderer/presentation/components/CharacterVisualDefs.ts">
+            <export>CHARACTER_VISUALS: procedural anime-styled SVG hair, eye, palette and accessory definitions</export>
         </module>
         <module path="src/renderer/domain/types/GameStateTypes.ts">
             <interface>IGameState, IMetaMemoryState, EngineViewSnapshot</interface>

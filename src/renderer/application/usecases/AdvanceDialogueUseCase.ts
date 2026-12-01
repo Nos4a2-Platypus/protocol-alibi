@@ -111,10 +111,13 @@ export class AdvanceDialogueUseCase {
         const flags = [...new Set([...state.flags, ...(scene.setFlags ?? [])])];
         const entryText = scene.kind === 'dialogue' ? scene.text : scene.kind === 'choice' ? scene.promptText : scene.introText;
         const speakerLabel = scene.speakerNameOverride ?? scene.speakerId;
+        const restoredStability =
+            state.stability <= 0 || scene.act !== state.act ? 3 : state.stability;
         return {
             ...state,
             currentSceneId: scene.id,
             act: scene.act,
+            stability: restoredStability,
             evidenceIds,
             flags,
             historyLog: [...state.historyLog.slice(-30), { speaker: speakerLabel, text: entryText }]

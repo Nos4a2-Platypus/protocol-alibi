@@ -50,7 +50,24 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
             }
         ],
         defaultSuccessNextId: 'act1_03',
-        wrongEvidenceNextId: 'act1_fail'
+        wrongEvidenceNextId: 'act1_fail',
+        exhaustedStabilityNextId: 'ce_gameover_1a'
+    },
+    {
+        id: 'ce_gameover_1a',
+        kind: 'choice',
+        act: 1,
+        background: 'interrogation',
+        music: 'unease',
+        glitchIntensity: 0.4,
+        characters: [{ id: 'mira', emotion: 'sad', slot: 'center', highlighted: true, corruptionLevel: 0.2 }],
+        speakerId: 'system',
+        speakerNameOverride: 'АРБИТРАЖ ПРОВАЛЕН',
+        promptText: 'Три ошибки подряд! Мира закрывает папку с Делом №1 — алиби Кира не удалось опровергнуть.',
+        choices: [
+            { id: 'retry_a1a', label: 'Перезапустить допрос Дела №1 (Доверие 3/3)', nextSceneId: 'act1_02' },
+            { id: 'abort_a1a', label: 'Прервать заседание и выйти в меню', nextSceneId: 'end_gameover_abort' }
+        ]
     },
     {
         id: 'act1_fail',
@@ -71,10 +88,69 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         background: 'interrogation',
         music: 'investigation',
         glitchIntensity: 0.1,
+        addEvidenceIds: ['ev_door_keycard'],
         characters: [{ id: 'kir', emotion: 'shocked', slot: 'center', highlighted: true, corruptionLevel: 0 }],
         speakerId: 'kir',
-        text: 'Поймал! Если мел принесли только в 21:05, а часы разбились в 21:10 — значит кто-то был в кабинете в эти пять минут!',
-        nextSceneId: 'act1_04'
+        text: 'Поймал! Я действительно возвращался в 21:06... Но подожди! На столе лежит вторая улика — «Лог электронного замка», откуда она здесь?!',
+        nextSceneId: 'act1_03b'
+    },
+    {
+        id: 'act1_03b',
+        kind: 'cross_exam',
+        act: 1,
+        background: 'interrogation',
+        music: 'unease',
+        glitchIntensity: 0.2,
+        characters: [{ id: 'kir', emotion: 'thinking', slot: 'center', highlighted: true, corruptionLevel: 0.2 }],
+        speakerId: 'kir',
+        title: 'Дело №1 (Часть 2): Запертая дверь',
+        introText: 'Разбери второе заявление Кира — проверь, действительно ли дверь была заперта!',
+        statements: [
+            {
+                id: 'a1b_s1',
+                text: 'Когда я зашёл в 21:06, окно уже было наглухо закрыто изнутри на задвижку.',
+                hint: 'Состояние окна совпадает с уликой, проблема в двери.',
+                acceptedEvidenceIds: []
+            },
+            {
+                id: 'a1b_s2',
+                text: 'А ровно в 21:08 дверь никто не мог открыть снаружи — электронный замок вообще не срабатывал!',
+                hint: 'Проверь новую улику «Лог электронного замка»!',
+                acceptedEvidenceIds: ['ev_door_keycard'],
+                contradictionSuccessNextId: 'act1_04'
+            }
+        ],
+        defaultSuccessNextId: 'act1_04',
+        wrongEvidenceNextId: 'act1_fail_b',
+        exhaustedStabilityNextId: 'ce_gameover_1b'
+    },
+    {
+        id: 'act1_fail_b',
+        kind: 'dialogue',
+        act: 1,
+        background: 'interrogation',
+        music: 'unease',
+        glitchIntensity: 0.25,
+        characters: [{ id: 'kir', emotion: 'thinking', slot: 'center', highlighted: true, corruptionLevel: 0.2 }],
+        speakerId: 'kir',
+        text: 'Нет... посмотри на фразу про 21:08 и предъяви свежий «Лог электронного замка»!',
+        nextSceneId: 'act1_03b'
+    },
+    {
+        id: 'ce_gameover_1b',
+        kind: 'choice',
+        act: 1,
+        background: 'interrogation',
+        music: 'unease',
+        glitchIntensity: 0.5,
+        characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.4 }],
+        speakerId: 'system',
+        speakerNameOverride: 'АРБИТРАЖ ПРОВАЛЕН',
+        promptText: 'Доверие исчерпано! Пока ты ошибался, реальный текст лога начал исчезать с экрана...',
+        choices: [
+            { id: 'retry_a1b', label: 'Повторить вторую часть допроса (Доверие 3/3)', nextSceneId: 'act1_03b' },
+            { id: 'abort_a1b', label: 'Выйти в меню', nextSceneId: 'end_gameover_abort' }
+        ]
     },
     {
         id: 'act1_04',
@@ -83,13 +159,13 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         background: 'interrogation',
         music: 'unease',
         sfx: 'glitch',
-        glitchIntensity: 0.3,
+        glitchIntensity: 0.38,
         characters: [
-            { id: 'kir', emotion: 'glitched', slot: 'center', highlighted: true, corruptionLevel: 0.4 },
-            { id: 'mira', emotion: 'possessive', slot: 'right', highlighted: false, corruptionLevel: 0.2 }
+            { id: 'kir', emotion: 'glitched', slot: 'center', highlighted: true, corruptionLevel: 0.45 },
+            { id: 'mira', emotion: 'possessive', slot: 'right', highlighted: false, corruptionLevel: 0.25 }
         ],
         speakerId: 'kir',
-        text: 'Стоп... почему в следующей строке сценария написано не имя персонажа, а «{USERNAME}» за экраном? Что за директория ./workspace/?..',
+        text: 'Стоп... почему в логе электронного замка в 21:08 записан не мой ключ, а «{USERNAME}» за экраном?! Мира, что такое ./workspace/?..',
         nextSceneId: 'act1_05'
     },
     {

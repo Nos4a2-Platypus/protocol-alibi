@@ -18,15 +18,16 @@ export function CrossExamBar(props: CrossExamBarProps) {
                 position: 'absolute',
                 left: 48,
                 right: 48,
-                bottom: 205,
+                top: 58,
                 background: 'var(--panel-bg)',
                 border: '2px solid var(--accent-strong)',
                 borderRadius: 12,
-                padding: '14px 20px',
+                padding: '12px 18px',
                 zIndex: 28,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 10
+                gap: 8,
+                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)'
             }}
         >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

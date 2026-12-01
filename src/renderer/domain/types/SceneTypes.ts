@@ -79,6 +79,7 @@ export interface CrossExamSceneNode extends BaseSceneNode {
     statements: readonly CrossExamStatement[];
     defaultSuccessNextId: string;
     wrongEvidenceNextId: string;
+    exhaustedStabilityNextId?: string;
 }
 
 /** Discriminated union of all playable scenario node types. */

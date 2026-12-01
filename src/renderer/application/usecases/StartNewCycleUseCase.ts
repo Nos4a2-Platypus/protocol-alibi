@@ -33,16 +33,24 @@ export class StartNewCycleUseCase {
 
     public async execute(username: string, resetMeta: boolean): Promise<StartCycleResult> {
         let meta = resetMeta ? this.stateRepo.resetMetaMemory() : this.stateRepo.loadMetaMemory();
-        if (resetMeta) {
+        const initialSceneId = this.scenes.getInitialSceneId(meta);
+        const startingFreshPrologue = resetMeta || initialSceneId === 'pro_01';
+
+        if (startingFreshPrologue) {
             await this.metaDirector.resetWorkspace(username);
+            meta = {
+                ...meta,
+                cycleCount: resetMeta ? 0 : meta.cycleCount + 1,
+                kirDeleted: false,
+                miraDeletedByPlayer: false
+            };
         } else {
             meta = { ...meta, cycleCount: meta.cycleCount + 1 };
-            this.stateRepo.saveMetaMemory(meta);
         }
+        this.stateRepo.saveMetaMemory(meta);
 
-        const initialSceneId = this.scenes.getInitialSceneId(meta);
         const scene = this.scenes.getSceneById(initialSceneId);
-        const initialEvidence = meta.kirDeleted ? ['ev_kir_note'] : [];
+        const initialEvidence = initialSceneId === 'act2_01' ? ['ev_kir_note'] : [];
         const gameState: IGameState = {
             mode: 'playing',
             currentSceneId: initialSceneId,
