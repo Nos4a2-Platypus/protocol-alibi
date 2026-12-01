@@ -1,0 +1,61 @@
+import type { CrossExamSceneNode } from '../../domain/types/SceneTypes';
+
+interface CrossExamBarProps {
+    scene: CrossExamSceneNode;
+    statementIndex: number;
+    stability: number;
+    onPrev: () => void;
+    onNext: () => void;
+    onOpenEvidence: () => void;
+}
+
+export function CrossExamBar(props: CrossExamBarProps) {
+    const statement = props.scene.statements[props.statementIndex];
+
+    return (
+        <div
+            style={{
+                position: 'absolute',
+                left: 48,
+                right: 48,
+                bottom: 205,
+                background: 'var(--panel-bg)',
+                border: '2px solid var(--accent-strong)',
+                borderRadius: 12,
+                padding: '14px 20px',
+                zIndex: 28,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10
+            }}
+        >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong style={{ color: 'var(--accent)', fontSize: 15 }}>
+                    ПЕРЕКРЁСТНЫЙ ДОПРОС: {props.scene.title}
+                </strong>
+                <span style={{ fontSize: 13 }}>
+                    Доверие: {'●'.repeat(props.stability)}{'○'.repeat(Math.max(0, 3 - props.stability))} | Фраза{' '}
+                    {props.statementIndex + 1}/{props.scene.statements.length}
+                </span>
+            </div>
+
+            <div style={{ fontSize: 17, fontWeight: 500, padding: '8px 0' }}>
+                «{statement.text}»
+            </div>
+
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                Подсказка: {statement.hint}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+                <div style={{ display: 'flex', gap: 8 }}>
+                    <button className="btn" onClick={props.onPrev}>◀ Предыдущая</button>
+                    <button className="btn" onClick={props.onNext}>Следующая ▶</button>
+                </div>
+                <button className="btn btn-danger" onClick={props.onOpenEvidence}>
+                    ⚡ Нашёл противоречие — Выбрать улику!
+                </button>
+            </div>
+        </div>
+    );
+}

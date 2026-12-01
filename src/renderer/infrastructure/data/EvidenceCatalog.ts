@@ -1,0 +1,84 @@
+import type { IEvidenceRegistry } from '../../domain/contracts/IEvidenceRegistry';
+import type { IEvidenceItem } from '../../domain/types/EvidenceTypes';
+
+const EVIDENCE_ITEMS: readonly IEvidenceItem[] = [
+    {
+        id: 'ev_club_charter',
+        title: 'Устав клуба «Алиби»',
+        description: 'Официальный список из 3 участников: Мира (Президент), Лика (Аналитик), Кир (Свидетель).',
+        sourceLabel: 'Стенд клуба',
+        isMetaEvidence: false
+    },
+    {
+        id: 'ev_tea_cup',
+        title: 'Остывшая кружка Лики',
+        description: 'Пакетик заварки из запертого шкафа лежит в кружке. Вода уже полностью остыла к 16:15.',
+        sourceLabel: 'Стол Лики',
+        isMetaEvidence: false
+    },
+    {
+        id: 'ev_watch_broken',
+        title: 'Остановленные часы',
+        description: 'Стрелки замерли на 21:10. На треснувшем стекле виден свежий след жёлтого мела с доски.',
+        sourceLabel: 'Реквизит Дела №1',
+        isMetaEvidence: false
+    },
+    {
+        id: 'ev_chalk_receipt',
+        title: 'Журнал инвентаря',
+        description: 'Новая коробка жёлтого мела была принесена в кабинет только в 21:05. До этого доска была пустой.',
+        sourceLabel: 'Архив реквизита',
+        isMetaEvidence: false
+    },
+    {
+        id: 'ev_window_latch',
+        title: 'Оконная защёлка',
+        description: 'Металлическая щеколда плотно закрыта изнутри. На подоконнике нет ни пылинки следов снаружи.',
+        sourceLabel: 'Осмотр кабинета',
+        isMetaEvidence: false
+    },
+    {
+        id: 'ev_kir_note',
+        title: 'Файл kir_last_note.txt',
+        description: 'Записка из ./workspace/: «Мира стирает тех, кто замечает пути на диске. Код: 404-АЛИБИ».',
+        sourceLabel: './workspace/kir_last_note.txt',
+        isMetaEvidence: true,
+        linkedFileName: 'kir_last_note.txt'
+    },
+    {
+        id: 'ev_system_log',
+        title: 'Системный журнал сбоя',
+        description: 'Запись ядра: процесс MIRA_DAEMON принудительно удалил файл kir.chr и перезаписал Устав клуба.',
+        sourceLabel: 'Тайный дамп Лики',
+        isMetaEvidence: true
+    },
+    {
+        id: 'ev_workspace_anomaly',
+        title: 'Живой файл mira.chr',
+        description: 'Файл персонажа в реальной папке ./workspace/ на твоём компьютере с флагом LOCK=SELF.',
+        sourceLabel: './workspace/mira.chr',
+        isMetaEvidence: true,
+        linkedFileName: 'mira.chr'
+    }
+];
+
+export class EvidenceCatalog implements IEvidenceRegistry {
+    private readonly map = new Map<string, IEvidenceItem>(
+        EVIDENCE_ITEMS.map((item) => [item.id, item])
+    );
+
+    public getById(id: string): IEvidenceItem | null {
+        return this.map.get(id) ?? null;
+    }
+
+    public getByIds(ids: readonly string[]): IEvidenceItem[] {
+        const resolved: IEvidenceItem[] = [];
+        for (const id of ids) {
+            const found = this.map.get(id);
+            if (found) {
+                resolved.push(found);
+            }
+        }
+        return resolved;
+    }
+}

@@ -1,0 +1,132 @@
+<manifest version="1.0.0" project="ProtocolAlibi">
+    <context>
+        <name>Protocol: Alibi (Клуб детективных историй «Алиби»)</name>
+        <genre>Psychological Meta-Horror Visual Novel + Evidence &amp; Contradiction Investigation</genre>
+        <language>ru-RU (Content &amp; UI), en-US (Code, Architecture, Contracts)</language>
+        <stack>
+            <runtime>Electron ^44.0.0 + Node.js (Windows .exe via electron-builder)</runtime>
+            <frontend>TypeScript ^5.9.3 + Vite ^8.4.0 + React ^19.3.1</frontend>
+            <media>Procedural SVG/Canvas Rendering + Web Audio API Synthesizer (Self-Contained)</media>
+            <architecture>Clean Architecture / Ports &amp; Adapters / Interface-First / Strict SRP</architecture>
+        </stack>
+        <sandbox>All host filesystem meta-operations strictly isolated in ./workspace/ next to executable.</sandbox>
+    </context>
+
+    <glossary>
+        <term name="Cycle">Single playthrough state across Prologue, Act 1, and Act 2.</term>
+        <term name="MetaMemory">Persistent state surviving scene resets, restarts, and file deletions.</term>
+        <term name="CrossExamination">Interactive testimony sequence where player presents Evidence against a contradictory statement.</term>
+        <term name="WorkspaceSandbox">Isolated ./workspace/ directory storing live .chr character files and meta-notes.</term>
+        <term name="MetaDirector">Domain-Application service orchestrating 4th-wall breaks and OS file manipulations.</term>
+    </glossary>
+
+    <system_map>
+        <module path="src/shared/constants/IpcChannels.ts">
+            <export>IpcChannels: readonly map of IPC channel strings</export>
+        </module>
+        <module path="src/shared/dto/MetaFileDto.ts">
+            <interface>MetaFileEntry { name, content, modifiedAtMs }</interface>
+            <interface>WorkspaceWatchEvent { eventType, fileName, files }</interface>
+        </module>
+        <module path="src/shared/dto/SystemAlertDto.ts">
+            <interface>SystemAlertDto { title, message, level }</interface>
+        </module>
+        <module path="src/shared/contracts/IIpcBridge.ts">
+            <interface>IIpcBridge</interface>
+            <method>getOsUsername(): Promise&lt;string&gt;</method>
+            <method>getWorkspacePath(): Promise&lt;string&gt;</method>
+            <method>listWorkspaceFiles(): Promise&lt;MetaFileEntry[]&gt;</method>
+            <method>writeWorkspaceFile(fileName: string, content: string): Promise&lt;void&gt;</method>
+            <method>deleteWorkspaceFile(fileName: string): Promise&lt;boolean&gt;</method>
+            <method>openWorkspaceFolder(): Promise&lt;void&gt;</method>
+            <method>setWindowTitle(title: string): Promise&lt;void&gt;</method>
+            <method>shakeWindow(intensity: number): Promise&lt;void&gt;</method>
+            <method>showSystemAlert(alert: SystemAlertDto): Promise&lt;void&gt;</method>
+            <method>onWorkspaceChanged(listener: (event: WorkspaceWatchEvent) =&gt; void): () =&gt; void</method>
+        </module>
+
+        <module path="src/main/contracts/IWorkspaceSandbox.ts">
+            <interface>IWorkspaceSandbox</interface>
+            <method>initialize(): Promise&lt;void&gt;</method>
+            <method>getRootPath(): string</method>
+            <method>listFiles(): Promise&lt;MetaFileEntry[]&gt;</method>
+            <method>writeFile(fileName: string, content: string): Promise&lt;void&gt;</method>
+            <method>deleteFile(fileName: string): Promise&lt;boolean&gt;</method>
+            <method>openInExplorer(): Promise&lt;void&gt;</method>
+            <method>startWatching(onChange: (event: WorkspaceWatchEvent) =&gt; void): () =&gt; void</method>
+        </module>
+        <module path="src/main/contracts/IWindowController.ts">
+            <interface>IWindowController</interface>
+            <method>setTitle(title: string): void</method>
+            <method>shake(intensity: number): Promise&lt;void&gt;</method>
+            <method>showAlert(alert: SystemAlertDto): Promise&lt;void&gt;</method>
+        </module>
+
+        <module path="src/renderer/domain/types/CharacterTypes.ts">
+            <types>CharacterId, CharacterEmotion, CharacterPlacement, CharacterStageState</types>
+        </module>
+        <module path="src/renderer/domain/types/EvidenceTypes.ts">
+            <interface>IEvidenceItem { id, title, description, sourceLabel, isMetaEvidence, linkedFileName? }</interface>
+        </module>
+        <module path="src/renderer/domain/types/SceneTypes.ts">
+            <types>BackgroundId, MusicTrackId, SfxId, MetaDirectiveType, SceneNode, DialogueSceneNode, ChoiceSceneNode, CrossExamSceneNode</types>
+        </module>
+        <module path="src/renderer/domain/types/GameStateTypes.ts">
+            <interface>IGameState, IMetaMemoryState, EngineViewSnapshot</interface>
+        </module>
+
+        <module path="src/renderer/domain/contracts/ISceneRepository.ts">
+            <interface>ISceneRepository</interface>
+            <method>getSceneById(id: string): SceneNode | null</method>
+            <method>getInitialSceneId(meta: IMetaMemoryState): string</method>
+        </module>
+        <module path="src/renderer/domain/contracts/IEvidenceRegistry.ts">
+            <interface>IEvidenceRegistry</interface>
+            <method>getById(id: string): IEvidenceItem | null</method>
+            <method>getByIds(ids: readonly string[]): IEvidenceItem[]</method>
+        </module>
+        <module path="src/renderer/domain/contracts/IGameStateRepository.ts">
+            <interface>IGameStateRepository</interface>
+            <method>loadGameState(): IGameState | null</method>
+            <method>saveGameState(state: IGameState): void</method>
+            <method>clearGameState(): void</method>
+            <method>loadMetaMemory(): IMetaMemoryState</method>
+            <method>saveMetaMemory(meta: IMetaMemoryState): void</method>
+            <method>resetMetaMemory(): IMetaMemoryState</method>
+        </module>
+        <module path="src/renderer/domain/contracts/IContradictionEvaluator.ts">
+            <interface>IContradictionEvaluator</interface>
+            <method>evaluate(statement: CrossExamStatement, evidenceId: string, workspaceFiles: readonly MetaFileEntry[]): ContradictionResult</method>
+        </module>
+        <module path="src/renderer/domain/contracts/IMetaDirector.ts">
+            <interface>IMetaDirector</interface>
+            <method>executeDirective(directive: MetaDirectiveType, username: string, meta: IMetaMemoryState): Promise&lt;IMetaMemoryState&gt;</method>
+            <method>initializeWorkspace(username: string): Promise&lt;void&gt;</method>
+            <method>resetWorkspace(username: string): Promise&lt;void&gt;</method>
+        </module>
+        <module path="src/renderer/domain/contracts/IAudioSynthesizer.ts">
+            <interface>IAudioSynthesizer</interface>
+            <method>unlock(): void</method>
+            <method>playTrack(track: MusicTrackId): void</method>
+            <method>playSfx(sfx: SfxId): void</method>
+            <method>setMuted(muted: boolean): void</method>
+            <method>isMuted(): boolean</method>
+        </module>
+
+        <module path="src/renderer/application/store/GameEngineCoordinator.ts">
+            <class>GameEngineCoordinator</class>
+            <method>initialize(): Promise&lt;void&gt;</method>
+            <method>subscribe(listener: () =&gt; void): () =&gt; void</method>
+            <method>getSnapshot(): EngineViewSnapshot</method>
+            <method>startNewCycle(resetMeta?: boolean): Promise&lt;void&gt;</method>
+            <method>continueCycle(): Promise&lt;void&gt;</method>
+            <method>advanceDialogue(): Promise&lt;void&gt;</method>
+            <method>selectChoice(choiceId: string): Promise&lt;void&gt;</method>
+            <method>presentEvidence(evidenceId: string, statementId: string): Promise&lt;void&gt;</method>
+            <method>openWorkspaceFolder(): Promise&lt;void&gt;</method>
+            <method>refreshWorkspace(): Promise&lt;void&gt;</method>
+            <method>toggleMute(): void</method>
+            <method>dismissNotification(): void</method>
+        </module>
+    </system_map>
+</manifest>

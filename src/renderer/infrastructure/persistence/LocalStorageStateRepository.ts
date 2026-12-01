@@ -1,0 +1,55 @@
+import type { IGameStateRepository } from '../../domain/contracts/IGameStateRepository';
+import type { IGameState, IMetaMemoryState } from '../../domain/types/GameStateTypes';
+
+const SAVE_KEY = 'alibi_protocol_save_v1';
+const META_KEY = 'alibi_protocol_meta_v1';
+
+export class LocalStorageStateRepository implements IGameStateRepository {
+    public loadGameState(): IGameState | null {
+        try {
+            const raw = window.localStorage.getItem(SAVE_KEY);
+            return raw ? (JSON.parse(raw) as IGameState) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    public saveGameState(state: IGameState): void {
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    public clearGameState(): void {
+        window.localStorage.removeItem(SAVE_KEY);
+    }
+
+    public loadMetaMemory(): IMetaMemoryState {
+        try {
+            const raw = window.localStorage.getItem(META_KEY);
+            return raw ? (JSON.parse(raw) as IMetaMemoryState) : this.defaultMeta();
+        } catch {
+            return this.defaultMeta();
+        }
+    }
+
+    public saveMetaMemory(meta: IMetaMemoryState): void {
+        window.localStorage.setItem(META_KEY, JSON.stringify(meta));
+    }
+
+    public resetMetaMemory(): IMetaMemoryState {
+        const fresh = this.defaultMeta();
+        this.clearGameState();
+        this.saveMetaMemory(fresh);
+        return fresh;
+    }
+
+    private defaultMeta(): IMetaMemoryState {
+        return {
+            cycleCount: 0,
+            actReached: 0,
+            kirDeleted: false,
+            miraDeletedByPlayer: false,
+            playerInspectedWorkspace: false,
+            unlockedEndings: []
+        };
+    }
+}
