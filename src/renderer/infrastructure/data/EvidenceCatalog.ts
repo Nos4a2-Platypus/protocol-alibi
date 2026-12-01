@@ -60,6 +60,21 @@ const EVIDENCE_ITEMS: readonly IEvidenceItem[] = [
         isMetaEvidence: true
     },
     {
+        id: 'ev_script_draft',
+        title: 'Черновик пьесы Кира',
+        description: 'На полях чужим почерком приписано: «АРБИТР {USERNAME} НЕ ДОЛЖЕН УЙТИ».',
+        sourceLabel: 'Стол репетиций',
+        isMetaEvidence: true
+    },
+    {
+        id: 'ev_lika_sos',
+        title: 'Файл lika_sos.txt',
+        description: 'Секретный перехват в ./workspace/: «Мира вырезала мои реплики и подменила кнопки выбора».',
+        sourceLabel: './workspace/lika_sos.txt',
+        isMetaEvidence: true,
+        linkedFileName: 'lika_sos.txt'
+    },
+    {
         id: 'ev_workspace_anomaly',
         title: 'Живой файл mira.chr',
         description: 'Файл персонажа в реальной папке ./workspace/ на твоём компьютере с флагом LOCK=SELF.',

@@ -4,6 +4,7 @@ import type { IEvidenceItem } from '../../domain/types/EvidenceTypes';
 interface EvidenceDrawerProps {
     isOpen: boolean;
     canPresent: boolean;
+    osUsername: string;
     evidenceList: readonly IEvidenceItem[];
     workspaceFiles: readonly MetaFileEntry[];
     workspacePath: string;

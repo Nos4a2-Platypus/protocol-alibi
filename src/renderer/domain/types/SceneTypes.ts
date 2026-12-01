@@ -14,6 +14,7 @@ export type MetaDirectiveType =
     | 'NONE'
     | 'INIT_WORKSPACE'
     | 'WRITE_KIR_NOTE'
+    | 'WRITE_LIKA_SOS'
     | 'DELETE_KIR_FILE'
     | 'WRITE_MIRA_PROTOCOL'
     | 'RESET_WORKSPACE';

@@ -259,6 +259,17 @@ export class GameEngineCoordinator {
         };
     }
 
+    private isResumableSave(saved: IGameState | null): boolean {
+        if (!saved) {
+            return false;
+        }
+        return (
+            saved.stability > 0 &&
+            !saved.currentSceneId.startsWith('ce_gameover') &&
+            saved.currentSceneId !== 'end_gameover_abort'
+        );
+    }
+
     private emitChange(): void {
         for (const listener of this.listeners) {
             listener();

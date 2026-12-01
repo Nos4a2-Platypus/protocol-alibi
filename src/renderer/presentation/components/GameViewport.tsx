@@ -84,7 +84,11 @@ export function GameViewport({ coordinator, audio }: GameViewportProps) {
             )}
 
             {scene.kind === 'choice' && (
-                <ChoiceOverlay choices={scene.choices} onSelect={(id) => void coordinator.selectChoice(id)} />
+                <ChoiceOverlay
+                    choices={scene.choices}
+                    osUsername={snapshot.osUsername}
+                    onSelect={(id) => void coordinator.selectChoice(id)}
+                />
             )}
 
             {scene.kind === 'cross_exam' && (
@@ -92,6 +96,7 @@ export function GameViewport({ coordinator, audio }: GameViewportProps) {
                     scene={scene}
                     statementIndex={statementIdx}
                     stability={snapshot.gameState.stability}
+                    osUsername={snapshot.osUsername}
                     onPrev={() => setStatementIdx((i) => (i - 1 + scene.statements.length) % scene.statements.length)}
                     onNext={() => setStatementIdx((i) => (i + 1) % scene.statements.length)}
                     onOpenEvidence={() => setEvidenceOpen(true)}
@@ -111,6 +116,7 @@ export function GameViewport({ coordinator, audio }: GameViewportProps) {
             <EvidenceDrawer
                 isOpen={evidenceOpen}
                 canPresent={isCrossExam}
+                osUsername={snapshot.osUsername}
                 evidenceList={coordinator.getOwnedEvidence()}
                 workspaceFiles={snapshot.workspaceFiles}
                 workspacePath={snapshot.workspacePath}

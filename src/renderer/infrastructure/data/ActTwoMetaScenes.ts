@@ -29,7 +29,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         ],
         speakerId: 'lika',
         text: 'Н-нет... Арбитр... она стёрла kir.chr с диска... Лови системный журнал и прямую ссылку на mira.chr в ./workspace/! Докажи ей ложь в показаниях!',
-        nextSceneId: 'act2_02b'
+        nextSceneId: 'act2_ext_01'
     },
     {
         id: 'act2_02b',

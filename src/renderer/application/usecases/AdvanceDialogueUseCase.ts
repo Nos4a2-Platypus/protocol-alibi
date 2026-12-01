@@ -44,6 +44,7 @@ export class AdvanceDialogueUseCase {
         }
         if (!currentScene.nextSceneId) {
             const endedMeta = this.recordEnding(currentScene.endingTitle, currentMeta);
+            this.stateRepo.clearGameState();
             return {
                 gameState: { ...currentState, mode: 'menu' },
                 metaMemory: endedMeta,
@@ -72,7 +73,13 @@ export class AdvanceDialogueUseCase {
         if (nextScene.windowTitle) {
             await this.ipc.setWindowTitle(nextScene.windowTitle);
         }
-        this.stateRepo.saveGameState(updatedState);
+        const isFailureScreen =
+            nextScene.id.startsWith('ce_gameover') || nextScene.id === 'end_gameover_abort';
+        if (isFailureScreen) {
+            this.stateRepo.clearGameState();
+        } else {
+            this.stateRepo.saveGameState(updatedState);
+        }
         this.stateRepo.saveMetaMemory(updatedMeta);
         const addedCount = nextScene.addEvidenceIds?.length ?? 0;
         return {

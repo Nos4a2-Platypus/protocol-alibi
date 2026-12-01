@@ -4,6 +4,7 @@ interface CrossExamBarProps {
     scene: CrossExamSceneNode;
     statementIndex: number;
     stability: number;
+    osUsername: string;
     onPrev: () => void;
     onNext: () => void;
     onOpenEvidence: () => void;
@@ -11,6 +12,8 @@ interface CrossExamBarProps {
 
 export function CrossExamBar(props: CrossExamBarProps) {
     const statement = props.scene.statements[props.statementIndex];
+    const resolvedText = statement.text.replaceAll('{USERNAME}', props.osUsername);
+    const resolvedHint = statement.hint.replaceAll('{USERNAME}', props.osUsername);
 
     return (
         <div
@@ -41,11 +44,11 @@ export function CrossExamBar(props: CrossExamBarProps) {
             </div>
 
             <div style={{ fontSize: 17, fontWeight: 500, padding: '8px 0' }}>
-                «{statement.text}»
+                «{resolvedText}»
             </div>
 
             <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                Подсказка: {statement.hint}
+                Подсказка: {resolvedHint}
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>

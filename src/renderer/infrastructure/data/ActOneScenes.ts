@@ -14,8 +14,8 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         ],
         speakerId: 'mira',
         addEvidenceIds: ['ev_watch_broken', 'ev_chalk_receipt', 'ev_window_latch'],
-        text: 'Акт 1: «Дело №1 — Комната без выхода». На столе улики: остановленные часы со следом мела, журнал инвентаря и оконная защёлка. Кир, давай показания!',
-        nextSceneId: 'act1_02'
+        text: 'Акт 1: «Дело №1 — Комната без выхода». Осмотри кабинет и изучи все вещественные доказательства перед допросом Кира!',
+        nextSceneId: 'inv_act1_hub'
     },
     {
         id: 'act1_02',

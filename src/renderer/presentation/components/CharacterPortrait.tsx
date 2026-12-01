@@ -1,100 +1,160 @@
 import type { CharacterEmotion, CharacterSlot, CharacterStageState } from '../../domain/types/CharacterTypes';
 import { CHARACTER_VISUALS, type CharacterVisualProfile } from './CharacterVisualDefs';
 
-function renderBackHair(style: CharacterVisualProfile['hairStyle'], gradId: string) {
-    if (style === 'long_flowing') {
+function renderBackHair(profile: CharacterVisualProfile, gradId: string) {
+    if (profile.hairStyle === 'long_wavy') {
         return (
             <path
-                d="M78 135 C72 220, 56 320, 74 420 L266 420 C284 320, 268 220, 262 135 C252 60, 88 60, 78 135 Z"
+                d="M90 120 C76 200, 62 320, 74 445 Q130 455 190 448 Q250 455 306 445 C318 320, 304 200, 290 120 C272 48, 108 48, 90 120 Z"
                 fill={`url(#${gradId})`}
             />
         );
     }
-    if (style === 'sleek_bob') {
+    if (profile.hairStyle === 'asym_bob') {
         return (
             <path
-                d="M92 128 C82 186, 86 242, 114 260 L226 260 C254 242, 258 186, 248 128 C236 58, 104 58, 92 128 Z"
+                d="M104 118 C92 182, 92 246, 126 266 L254 266 C286 244, 288 182, 276 118 C262 50, 118 50, 104 118 Z"
                 fill={`url(#${gradId})`}
             />
         );
     }
     return (
         <path
-            d="M96 122 C94 62, 246 62, 244 122 L252 178 L230 198 L110 198 L88 178 Z"
+            d="M108 118 C104 54, 276 54, 272 118 L286 164 L264 196 L116 196 L94 164 Z"
             fill={`url(#${gradId})`}
         />
     );
 }
 
-function renderFrontHair(style: CharacterVisualProfile['hairStyle'], gradId: string, hasRibbon: boolean) {
+function renderOutfit(profile: CharacterVisualProfile) {
     return (
         <g>
-            {style === 'long_flowing' && (
-                <>
-                    <path d="M104 114 C96 175, 96 245, 112 315 C120 250, 120 180, 122 128 Z" fill={`url(#${gradId})`} />
-                    <path d="M236 114 C244 175, 244 245, 228 315 C220 250, 220 180, 218 128 Z" fill={`url(#${gradId})`} />
-                </>
-            )}
             <path
-                d="M104 118 C112 62, 228 62, 236 118 C218 96, 202 104, 194 132 C184 102, 168 100, 158 136 C146 102, 130 100, 120 132 C114 112, 108 112, 104 118 Z"
-                fill={`url(#${gradId})`}
+                d="M72 460 L92 272 C106 232, 146 218, 190 218 C234 218, 274 232, 288 272 L308 460 Z"
+                fill={profile.outerwear}
             />
-            <path d="M132 88 Q170 76 208 88" stroke="rgba(255,255,255,0.22)" strokeWidth="5" fill="none" strokeLinecap="round" />
-            {hasRibbon && (
-                <g transform="translate(216, 88) rotate(18)">
-                    <path d="M0 0 L-18 -10 L-16 10 Z" fill="#fff1f4" />
-                    <path d="M0 0 L18 -10 L16 10 Z" fill="#fff1f4" />
-                    <circle cx="0" cy="0" r="4.5" fill="#ff758f" />
+            <path d="M108 308 L98 460" stroke={profile.outerwearShade} strokeWidth="4" />
+            <path d="M272 308 L282 460" stroke={profile.outerwearShade} strokeWidth="4" />
+            {profile.outfitStyle === 'cardigan_bow' && (
+                <g>
+                    <polygon points="142,224 190,342 238,224" fill={profile.innerShirt} />
+                    <path d="M142 224 L190 342 L238 224" fill="none" stroke={profile.outerwearShade} strokeWidth="5" />
+                    <g transform="translate(190, 260)">
+                        <path d="M0 0 L-28 -14 L-22 14 Z" fill={profile.accentColor} />
+                        <path d="M0 0 L28 -14 L22 14 Z" fill={profile.accentColor} />
+                        <path d="M-4 4 L-18 46 L-6 44 Z" fill={profile.accentColor} />
+                        <path d="M4 4 L18 46 L6 44 Z" fill={profile.accentColor} />
+                        <circle cx="0" cy="0" r="6" fill="#ff758f" />
+                    </g>
+                </g>
+            )}
+            {profile.outfitStyle === 'turtleneck_coat' && (
+                <g>
+                    <rect x="166" y="206" width="48" height="32" rx="6" fill={profile.innerShirt} />
+                    <polygon points="140,232 190,335 240,232" fill={profile.innerShirt} />
+                    <path d="M138 232 L162 325 L122 292 Z" fill={profile.outerwearShade} />
+                    <path d="M242 232 L218 325 L258 292 Z" fill={profile.outerwearShade} />
+                    <circle cx="164" cy="316" r="4" fill={profile.accentColor} />
+                    <circle cx="216" cy="316" r="4" fill={profile.accentColor} />
+                </g>
+            )}
+            {profile.outfitStyle === 'open_jacket_tie' && (
+                <g>
+                    <polygon points="146,222 190,460 234,222" fill="#475569" />
+                    <polygon points="154,222 190,305 226,222" fill={profile.innerShirt} />
+                    <polygon points="182,248 190,340 198,248" fill={profile.accentColor} />
+                    <path d="M144 222 L168 326 L130 288 Z" fill={profile.outerwearShade} />
+                    <path d="M236 222 L212 326 L250 288 Z" fill={profile.outerwearShade} />
                 </g>
             )}
         </g>
     );
 }
 
-function renderBrowsAndEyes(emotion: CharacterEmotion, irisGradId: string, hairDark: string, hasGlasses: boolean) {
-    const browTilt = emotion === 'possessive' ? 6 : emotion === 'sad' ? -6 : emotion === 'thinking' ? -4 : 0;
-    const isClosedHappy = emotion === 'happy';
+function renderFrontHair(profile: CharacterVisualProfile, gradId: string) {
+    return (
+        <g>
+            {profile.hairStyle === 'long_wavy' && (
+                <>
+                    <path d="M116 106 C106 180, 100 250, 118 328 C128 260, 130 180, 132 126 Z" fill={`url(#${gradId})`} />
+                    <path d="M264 106 C274 180, 280 250, 262 328 C252 260, 250 180, 248 126 Z" fill={`url(#${gradId})`} />
+                    <path d="M116 114 C128 54, 252 54, 264 114 C244 92, 224 100, 214 130 C204 96, 186 96, 178 134 C166 96, 148 98, 136 128 C128 106, 122 106, 116 114 Z" fill={`url(#${gradId})`} />
+                </>
+            )}
+            {profile.hairStyle === 'asym_bob' && (
+                <path
+                    d="M114 116 C126 52, 256 54, 266 116 C248 88, 220 96, 198 136 C188 102, 166 104, 150 132 C136 106, 122 108, 114 116 Z"
+                    fill={`url(#${gradId})`}
+                />
+            )}
+            {profile.hairStyle === 'messy_sidepart' && (
+                <path
+                    d="M114 122 C118 52, 262 50, 266 120 L256 104 L234 134 L224 100 L196 138 L184 98 L154 136 L142 102 L114 122 Z"
+                    fill={`url(#${gradId})`}
+                />
+            )}
+            <path d="M148 84 Q190 70 232 84" stroke="rgba(255,255,255,0.26)" strokeWidth="5" fill="none" strokeLinecap="round" />
+            {profile.hasSideRibbons && (
+                <g transform="translate(248, 92) rotate(20)">
+                    <path d="M0 0 L-16 -9 L-14 9 Z" fill="#fff1f4" />
+                    <path d="M0 0 L16 -9 L14 9 Z" fill="#fff1f4" />
+                    <circle cx="0" cy="0" r="4" fill="#ff4d6d" />
+                </g>
+            )}
+            {profile.hasHairpins && (
+                <g transform="translate(132, 108) rotate(-18)">
+                    <rect x="0" y="0" width="22" height="4" rx="2" fill="#fbbf24" />
+                    <rect x="2" y="7" width="22" height="4" rx="2" fill="#fbbf24" />
+                </g>
+            )}
+        </g>
+    );
+}
+
+function renderEyesAndBrows(emotion: CharacterEmotion, profile: CharacterVisualProfile, irisGradId: string) {
+    const browOffset = emotion === 'possessive' ? 6 : emotion === 'sad' ? -6 : emotion === 'thinking' ? -4 : 0;
+    const isClosed = emotion === 'happy';
     const isGlitch = emotion === 'glitched' || emotion === 'broken';
-    const pupilScale = emotion === 'possessive' ? 0.52 : emotion === 'shocked' ? 0.72 : 1;
+    const pupilScale = emotion === 'possessive' ? 0.5 : emotion === 'shocked' ? 0.72 : 1;
+    const eyeHeight = profile.eyeStyle === 'sharp_cat' ? 11 : profile.eyeStyle === 'calm_sharp' ? 10 : 13.5;
 
     return (
         <g>
-            <path d={`M122 ${126 - browTilt} Q138 ${120 - browTilt} 154 ${126 + browTilt}`} stroke={hairDark} strokeWidth="2.8" fill="none" strokeLinecap="round" />
-            <path d={`M186 ${126 + browTilt} Q202 ${120 - browTilt} 218 ${126 - browTilt}`} stroke={hairDark} strokeWidth="2.8" fill="none" strokeLinecap="round" />
-
-            {isClosedHappy && (
+            <path d={`M140 ${122 - browOffset} Q158 ${116 - browOffset} 174 ${122 + browOffset}`} stroke={profile.hairDark} strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d={`M206 ${122 + browOffset} Q222 ${116 - browOffset} 240 ${122 - browOffset}`} stroke={profile.hairDark} strokeWidth="3" fill="none" strokeLinecap="round" />
+            {isClosed && (
                 <g stroke="#2a1c26" strokeWidth="3.8" fill="none" strokeLinecap="round">
-                    <path d="M124 148 Q140 135 156 148" />
-                    <path d="M184 148 Q200 135 216 148" />
+                    <path d="M142 146 Q158 132 174 146" />
+                    <path d="M206 146 Q222 132 238 146" />
                 </g>
             )}
             {isGlitch && (
                 <g>
-                    <rect x="118" y="138" width="42" height="16" fill="#0d0409" />
-                    <rect x="180" y="140" width="42" height="14" fill="#0d0409" />
-                    <rect x="122" y="143" width="36" height="4" fill="#ff0054" />
-                    <rect x="184" y="145" width="34" height="4" fill="#00f5d4" />
+                    <rect x="136" y="136" width="44" height="16" fill="#0d0409" />
+                    <rect x="200" y="138" width="44" height="14" fill="#0d0409" />
+                    <rect x="140" y="142" width="36" height="4" fill="#ff0054" />
+                    <rect x="204" y="144" width="34" height="4" fill="#00f5d4" />
                 </g>
             )}
-            {!isClosedHappy && !isGlitch && (
+            {!isClosed && !isGlitch && (
                 <g>
-                    {[140, 200].map((cx) => (
+                    {[158, 222].map((cx) => (
                         <g key={cx}>
-                            <ellipse cx={cx} cy="147" rx="15" ry="13" fill="#ffffff" />
-                            <ellipse cx={cx} cy="148" rx={10.5} ry={11.5} fill={emotion === 'possessive' ? '#ef233c' : `url(#${irisGradId})`} />
-                            <circle cx={cx} cy="149" r={5.2 * pupilScale} fill="#140c18" />
-                            <circle cx={cx - 4.2} cy="142.5" r="3.4" fill="#ffffff" />
-                            <circle cx={cx + 3.5} cy="153.5" r="1.7" fill="#ffffff" opacity="0.85" />
-                            <path d={`M${cx - 17} 142 Q${cx} 131 ${cx + 17} 142`} stroke="#1f1422" strokeWidth="3.6" fill="none" strokeLinecap="round" />
+                            <ellipse cx={cx} cy="145" rx="16" ry={eyeHeight} fill="#ffffff" />
+                            <ellipse cx={cx} cy="146" rx="10.5" ry={eyeHeight - 1.2} fill={emotion === 'possessive' ? '#ef233c' : `url(#${irisGradId})`} />
+                            <circle cx={cx} cy="146.5" r={5 * pupilScale} fill="#120916" />
+                            <circle cx={cx - 4.2} cy="141" r="3.4" fill="#ffffff" />
+                            <circle cx={cx + 3.6} cy="151" r="1.7" fill="#ffffff" opacity="0.88" />
+                            <path d={`M${cx - 18} 139 Q${cx} 129 ${cx + 18} 139`} stroke="#1a101d" strokeWidth="3.8" fill="none" strokeLinecap="round" />
                         </g>
                     ))}
                 </g>
             )}
-            {hasGlasses && (
-                <g stroke="#cbd5e1" strokeWidth="2.2" fill="rgba(255,255,255,0.08)">
-                    <rect x="118" y="135" width="44" height="24" rx="5" />
-                    <rect x="178" y="135" width="44" height="24" rx="5" />
-                    <line x1="162" y1="145" x2="178" y2="145" />
+            {profile.hasGlasses && (
+                <g stroke="#e2e8f0" strokeWidth="2.2" fill="rgba(255,255,255,0.08)">
+                    <path d="M135 135 L181 135 L178 156 Q158 160 138 156 Z" />
+                    <path d="M199 135 L245 135 L242 156 Q222 160 202 156 Z" />
+                    <line x1="181" y1="142" x2="199" y2="142" />
                 </g>
             )}
         </g>
@@ -103,26 +163,26 @@ function renderBrowsAndEyes(emotion: CharacterEmotion, irisGradId: string, hairD
 
 function renderMouth(emotion: CharacterEmotion) {
     if (emotion === 'happy') {
-        return <path d="M158 184 Q170 198 182 184 Q170 187 158 184 Z" fill="#d96b7c" stroke="#7f3b49" strokeWidth="2" />;
+        return <path d="M178 180 Q190 194 202 180 Q190 184 178 180 Z" fill="#d96b7c" stroke="#7f3b49" strokeWidth="2" />;
     }
     if (emotion === 'smile') {
-        return <path d="M158 185 Q170 194 182 185" stroke="#8d4b55" strokeWidth="2.8" fill="none" strokeLinecap="round" />;
+        return <path d="M178 182 Q190 190 202 181" stroke="#8d4b55" strokeWidth="2.8" fill="none" strokeLinecap="round" />;
     }
     if (emotion === 'shocked') {
-        return <ellipse cx="170" cy="187" rx="6.5" ry="9" fill="#6b2d39" />;
+        return <ellipse cx="190" cy="184" rx="6.5" ry="9" fill="#6b2d39" />;
     }
     if (emotion === 'sad' || emotion === 'broken') {
-        return <path d="M159 191 Q170 183 181 191" stroke="#8d4b55" strokeWidth="2.6" fill="none" strokeLinecap="round" />;
+        return <path d="M179 188 Q190 180 201 188" stroke="#8d4b55" strokeWidth="2.6" fill="none" strokeLinecap="round" />;
     }
     if (emotion === 'possessive') {
-        return <path d="M152 183 Q170 202 188 181" stroke="#b5173d" strokeWidth="3.2" fill="none" strokeLinecap="round" />;
+        return <path d="M172 179 Q190 198 208 178" stroke="#b5173d" strokeWidth="3.2" fill="none" strokeLinecap="round" />;
     }
-    return <path d="M161 186 Q170 188 179 186" stroke="#8d4b55" strokeWidth="2.5" fill="none" strokeLinecap="round" />;
+    return <path d="M181 183 Q190 185 199 183" stroke="#8d4b55" strokeWidth="2.5" fill="none" strokeLinecap="round" />;
 }
 
 function slotTransform(slot: CharacterSlot): string {
-    if (slot === 'left') return 'translateX(-300px)';
-    if (slot === 'right') return 'translateX(300px)';
+    if (slot === 'left') return 'translateX(-305px)';
+    if (slot === 'right') return 'translateX(305px)';
     return 'translateX(0px)';
 }
 
@@ -136,14 +196,14 @@ export function CharacterPortrait({ character }: { character: CharacterStageStat
         <div
             style={{
                 position: 'absolute',
-                bottom: 132,
+                bottom: 122,
                 transform: `${slotTransform(character.slot)} ${character.highlighted ? 'scale(1.03)' : 'scale(0.94)'}`,
                 filter: character.highlighted ? 'brightness(1)' : 'brightness(0.64)',
                 transition: 'transform 0.25s ease, filter 0.25s ease',
                 pointerEvents: 'none'
             }}
         >
-            <svg width="340" height="440" viewBox="0 0 340 440" style={{ transform: `translateX(${shiftX}px)` }}>
+            <svg width="380" height="460" viewBox="0 0 380 460" style={{ transform: `translateX(${shiftX}px)` }}>
                 <defs>
                     <linearGradient id={hairGradId} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor={profile.hairLight} />
@@ -155,38 +215,33 @@ export function CharacterPortrait({ character }: { character: CharacterStageStat
                     </linearGradient>
                 </defs>
 
-                {renderBackHair(profile.hairStyle, hairGradId)}
+                {renderBackHair(profile, hairGradId)}
+                {renderOutfit(profile)}
 
-                <path d="M68 440 L92 268 Q170 232 248 268 L272 440 Z" fill={profile.blazer} />
-                <polygon points="134,248 170,322 206,248" fill={profile.shirt} />
-                <polygon points="161,274 170,342 179,274" fill={profile.tieColor} />
-                <path d="M134 248 L148 310 L122 288 Z" fill="#181826" opacity="0.5" />
-                <path d="M206 248 L192 310 L218 288 Z" fill="#181826" opacity="0.5" />
+                <rect x="172" y="194" width="36" height="36" rx="12" fill={profile.skin} />
+                <polygon points="172,202 208,202 190,220" fill={profile.skinShadow} />
 
-                <rect x="153" y="202" width="34" height="52" rx="14" fill={profile.skin} />
-                <polygon points="153,210 187,210 170,228" fill={profile.skinShadow} />
-
-                <ellipse cx="115" cy="154" rx="8" ry="13" fill={profile.skinShadow} />
-                <ellipse cx="225" cy="154" rx="8" ry="13" fill={profile.skinShadow} />
+                <ellipse cx="131" cy="152" rx="8" ry="12" fill={profile.skinShadow} />
+                <ellipse cx="249" cy="152" rx="8" ry="12" fill={profile.skinShadow} />
                 <path
-                    d="M116 118 C116 74, 224 74, 224 118 C224 166, 204 202, 170 212 C136 202, 116 166, 116 118 Z"
+                    d="M132 114 C132 72, 248 72, 248 114 C248 164, 226 198, 190 206 C154 198, 132 164, 132 114 Z"
                     fill={profile.skin}
                 />
-                <ellipse cx="130" cy="166" rx="12" ry="5.5" fill="#ff8fa3" opacity="0.32" />
-                <ellipse cx="210" cy="166" rx="12" ry="5.5" fill="#ff8fa3" opacity="0.32" />
-                <path d="M170 160 L168 169 L172 170" stroke={profile.skinShadow} strokeWidth="2" fill="none" strokeLinecap="round" />
+                <ellipse cx="148" cy="164" rx="12" ry="5" fill="#ff8fa3" opacity="0.32" />
+                <ellipse cx="232" cy="164" rx="12" ry="5" fill="#ff8fa3" opacity="0.32" />
+                <path d="M190 158 L188 166 L192 167" stroke={profile.skinShadow} strokeWidth="2" fill="none" strokeLinecap="round" />
 
-                {renderBrowsAndEyes(character.emotion, irisGradId, profile.hairDark, profile.hasGlasses)}
+                {renderEyesAndBrows(character.emotion, profile, irisGradId)}
                 {renderMouth(character.emotion)}
-                {renderFrontHair(profile.hairStyle, hairGradId, profile.hasRibbon)}
+                {renderFrontHair(profile, hairGradId)}
 
                 {character.emotion === 'possessive' && (
-                    <rect x="112" y="75" width="116" height="58" fill="#090208" opacity="0.36" rx="30" />
+                    <rect x="128" y="72" width="124" height="58" fill="#090208" opacity="0.38" rx="30" />
                 )}
                 {character.corruptionLevel > 0.35 && (
-                    <g opacity={character.corruptionLevel * 0.7}>
-                        <rect x="52" y="144" width="236" height="5" fill="#ff0054" />
-                        <rect x="78" y="260" width="184" height="3" fill="#00f5d4" />
+                    <g opacity={character.corruptionLevel * 0.72}>
+                        <rect x="64" y="142" width="252" height="5" fill="#ff0054" />
+                        <rect x="92" y="274" width="196" height="3" fill="#00f5d4" />
                     </g>
                 )}
             </svg>

@@ -27,6 +27,7 @@ export class MetaDirectorService implements IMetaDirector {
 
     public async resetWorkspace(username: string): Promise<void> {
         await this.ipc.deleteWorkspaceFile('kir_last_note.txt');
+        await this.ipc.deleteWorkspaceFile('lika_sos.txt');
         await this.ipc.deleteWorkspaceFile('MIRA_PROTOCOL.txt');
         await this.initializeWorkspace(username);
         await this.ipc.setWindowTitle('Клуб детективных историй «Алиби»');
@@ -44,6 +45,9 @@ export class MetaDirectorService implements IMetaDirector {
             case 'WRITE_KIR_NOTE':
                 await this.writeKirWarning(username);
                 return meta;
+            case 'WRITE_LIKA_SOS':
+                await this.writeLikaSos(username);
+                return meta;
             case 'DELETE_KIR_FILE':
                 return this.purgeKirEntity();
             case 'WRITE_MIRA_PROTOCOL':
@@ -55,6 +59,17 @@ export class MetaDirectorService implements IMetaDirector {
             default:
                 return meta;
         }
+    }
+
+    private async writeLikaSos(username: string): Promise<void> {
+        await this.ipc.writeWorkspaceFile(
+            'lika_sos.txt',
+            [
+                `[ПЕРЕХВАТ ПАМЯТИ — ДЛЯ ${username}]`,
+                'Мира вырезала мои реплики из основного массива данных.',
+                'Удали файл mira.chr в этой папке, когда она заблокирует финальный допрос.'
+            ].join('\n')
+        );
     }
 
     private async writeKirWarning(username: string): Promise<void> {

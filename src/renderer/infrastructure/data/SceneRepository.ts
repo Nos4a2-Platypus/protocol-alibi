@@ -2,7 +2,9 @@ import type { ISceneRepository } from '../../domain/contracts/ISceneRepository';
 import type { IMetaMemoryState } from '../../domain/types/GameStateTypes';
 import type { SceneNode } from '../../domain/types/SceneTypes';
 import { ACT_ONE_SCENES } from './ActOneScenes';
+import { ACT_TWO_EXTENDED_SCENES } from './ActTwoExtendedScenes';
 import { ACT_TWO_META_SCENES } from './ActTwoMetaScenes';
+import { INVESTIGATION_SCENES } from './InvestigationScenes';
 import { PROLOGUE_SCENES } from './PrologueScenes';
 
 export class SceneRepository implements ISceneRepository {
@@ -11,8 +13,10 @@ export class SceneRepository implements ISceneRepository {
     constructor() {
         const allScenes: SceneNode[] = [
             ...PROLOGUE_SCENES,
+            ...INVESTIGATION_SCENES,
             ...ACT_ONE_SCENES,
-            ...ACT_TWO_META_SCENES
+            ...ACT_TWO_META_SCENES,
+            ...ACT_TWO_EXTENDED_SCENES
         ];
         this.sceneMap = new Map(allScenes.map((node) => [node.id, node]));
     }

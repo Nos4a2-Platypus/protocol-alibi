@@ -69,10 +69,16 @@
             <interface>IEvidenceItem { id, title, description, sourceLabel, isMetaEvidence, linkedFileName? }</interface>
         </module>
         <module path="src/renderer/domain/types/SceneTypes.ts">
-            <types>BackgroundId, MusicTrackId, SfxId, MetaDirectiveType, SceneNode, DialogueSceneNode, ChoiceSceneNode, CrossExamSceneNode (includes exhaustedStabilityNextId)</types>
+            <types>BackgroundId, MusicTrackId, SfxId, MetaDirectiveType (includes WRITE_LIKA_SOS), SceneNode, DialogueSceneNode, ChoiceSceneNode, CrossExamSceneNode</types>
+        </module>
+        <module path="src/renderer/infrastructure/data/InvestigationScenes.ts">
+            <export>INVESTIGATION_SCENES: interactive room inspections and DDLC-style protocol word selection</export>
+        </module>
+        <module path="src/renderer/infrastructure/data/ActTwoExtendedScenes.ts">
+            <export>ACT_TWO_EXTENDED_SCENES: extended Act 2 horror sequence and Lika SOS drop</export>
         </module>
         <module path="src/renderer/presentation/components/CharacterVisualDefs.ts">
-            <export>CHARACTER_VISUALS: procedural anime-styled SVG hair, eye, palette and accessory definitions</export>
+            <export>CHARACTER_VISUALS: distinct outfits, eye shapes, hairstyles and accessories per character</export>
         </module>
         <module path="src/renderer/domain/types/GameStateTypes.ts">
             <interface>IGameState, IMetaMemoryState, EngineViewSnapshot</interface>
