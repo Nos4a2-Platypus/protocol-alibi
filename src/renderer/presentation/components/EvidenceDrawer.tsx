@@ -65,7 +65,7 @@ export function EvidenceDrawer(props: EvidenceDrawerProps) {
                         >
                             <strong>{item.title}</strong>
                             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{item.sourceLabel}</span>
-                            <span style={{ fontSize: 13 }}>{item.description}</span>
+                            <span style={{ fontSize: 13 }}>{item.description.replaceAll('{USERNAME}', props.osUsername)}</span>
                             {props.canPresent && (
                                 <button
                                     className="btn btn-danger"

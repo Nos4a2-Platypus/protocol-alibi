@@ -98,7 +98,8 @@ export class GameEngineCoordinator {
     }
 
     public hasSavedGame(): boolean {
-        return this.stateRepo.loadGameState() !== null;
+        const saved = this.stateRepo.loadGameState();
+        return this.isResumableSave(saved);
     }
 
     public async startNewCycle(resetMeta = false): Promise<void> {
@@ -118,7 +119,8 @@ export class GameEngineCoordinator {
     public async continueCycle(): Promise<void> {
         this.audio.unlock();
         const saved = this.stateRepo.loadGameState();
-        if (!saved) {
+        if (!saved || !this.isResumableSave(saved)) {
+            this.stateRepo.clearGameState();
             await this.startNewCycle(false);
             return;
         }
