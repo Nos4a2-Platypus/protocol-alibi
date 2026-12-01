@@ -1,5 +1,6 @@
 import type { CharacterEmotion, CharacterSlot, CharacterStageState } from '../../domain/types/CharacterTypes';
 import { CHARACTER_VISUALS, type CharacterVisualProfile } from './CharacterVisualDefs';
+import { SpritePortraitImage, useExternalSpriteSrc } from './SpritePortraitImage';
 
 function renderBackHair(profile: CharacterVisualProfile, gradId: string) {
     if (profile.hairStyle === 'long_wavy') {
