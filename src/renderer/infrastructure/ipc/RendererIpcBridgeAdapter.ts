@@ -74,8 +74,33 @@ export class RendererIpcBridgeAdapter implements IIpcBridge {
         if (window.electronBridge) {
             return window.electronBridge.showSystemAlert(alert);
         }
-        window.alert(`${alert.title}\n\n${alert.message}`);
+        window.alert(alert.title + '\n\n' + alert.message);
         return Promise.resolve();
+    }
+
+    public setCloseGuard(enabled: boolean): Promise<void> {
+        return window.electronBridge
+            ? window.electronBridge.setCloseGuard(enabled)
+            : Promise.resolve();
+    }
+
+    public setCorruptedWindowState(corrupted: boolean): Promise<void> {
+        return window.electronBridge
+            ? window.electronBridge.setCorruptedWindowState(corrupted)
+            : Promise.resolve();
+    }
+
+    public flashWindow(): Promise<void> {
+        return window.electronBridge
+            ? window.electronBridge.flashWindow()
+            : Promise.resolve();
+    }
+
+    public onCloseIntercepted(listener: () => void): () => void {
+        if (window.electronBridge) {
+            return window.electronBridge.onCloseIntercepted(listener);
+        }
+        return () => undefined;
     }
 
     public onWorkspaceChanged(listener: (event: WorkspaceWatchEvent) => void): () => void {

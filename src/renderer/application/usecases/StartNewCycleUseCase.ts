@@ -4,6 +4,7 @@ import type { IGameStateRepository } from '../../domain/contracts/IGameStateRepo
 import type { IMetaDirector } from '../../domain/contracts/IMetaDirector';
 import type { ISceneRepository } from '../../domain/contracts/ISceneRepository';
 import type { IGameState, IMetaMemoryState } from '../../domain/types/GameStateTypes';
+import { resolveSceneRawText } from './AdvanceDialogueUseCase';
 
 export interface StartCycleResult {
     gameState: IGameState;
@@ -42,8 +43,20 @@ export class StartNewCycleUseCase {
                 ...meta,
                 cycleCount: resetMeta ? 0 : meta.cycleCount + 1,
                 kirDeleted: false,
-                miraDeletedByPlayer: false
+                miraDeletedByPlayer: false,
+                kirSavedByPlayer: false,
+                likaDeleted: false,
+                likaCorrupted: false
             };
+            if (
+                !resetMeta &&
+                meta.unlockedEndings.includes('Концовка В (Секретная): Сохранённый свидетель')
+            ) {
+                await this.ipc.writeWorkspaceFile(
+                    'kir_bookmark.txt',
+                    'Привет, ' + username + '! Закладка из прошлого цикла. Спасибо, что сохранил меня. — Кир'
+                );
+            }
         } else {
             meta = { ...meta, cycleCount: meta.cycleCount + 1 };
         }
@@ -51,19 +64,66 @@ export class StartNewCycleUseCase {
 
         const scene = this.scenes.getSceneById(initialSceneId);
         const initialEvidence = initialSceneId === 'act2_01' ? ['ev_kir_note'] : [];
+        const initialFlags = meta.likaDeleted ? ['lika_deleted_flag'] : [];
+        const initialHistory = scene
+            ? [
+                  {
+                      speaker: scene.speakerNameOverride ?? scene.speakerId,
+                      text: resolveSceneRawText(scene, meta, initialFlags),
+                      act: scene.act
+                  }
+              ]
+            : [];
+
         const gameState: IGameState = {
             mode: 'playing',
             currentSceneId: initialSceneId,
             act: scene ? scene.act : 0,
             stability: 3,
+            mistakesCount: 0,
             evidenceIds: initialEvidence,
-            flags: [],
+            flags: initialFlags,
             solvedCrossExams: [],
-            historyLog: []
+            historyLog: initialHistory
         };
         this.stateRepo.saveGameState(gameState);
 
         if (scene) {
+            this.audio.setDistortion(scene.glitchIntensity);
+            this.audio.setRainAmbience(scene.background === 'interrogation');
+            this.audio.playTrack(scene.music);
+            if (scene.windowTitle) {
+                await this.ipc.setWindowTitle(scene.windowTitle);
+            }
+        }
+        return { gameState, metaMemory: meta };
+    }
+
+    public async startBonusEpisode(): Promise<StartCycleResult> {
+        const meta = this.stateRepo.loadMetaMemory();
+        const scene = this.scenes.getSceneById('ep0_01');
+        const gameState: IGameState = {
+            mode: 'playing',
+            currentSceneId: 'ep0_01',
+            act: 0,
+            stability: 3,
+            mistakesCount: 0,
+            evidenceIds: [],
+            flags: [],
+            solvedCrossExams: [],
+            historyLog: scene
+                ? [
+                      {
+                          speaker: scene.speakerNameOverride ?? scene.speakerId,
+                          text: resolveSceneRawText(scene, meta, []),
+                          act: 0
+                      }
+                  ]
+                : []
+        };
+        if (scene) {
+            this.audio.setDistortion(scene.glitchIntensity);
+            this.audio.setRainAmbience(false);
             this.audio.playTrack(scene.music);
             if (scene.windowTitle) {
                 await this.ipc.setWindowTitle(scene.windowTitle);

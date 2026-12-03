@@ -1,11 +1,15 @@
 import path from 'node:path';
 import { app, BrowserWindow } from 'electron';
+import { IpcChannels } from '../shared/constants/IpcChannels.js';
 import { IpcHandlersRegistrar } from './ipc/IpcHandlersRegistrar.js';
 import { WindowControllerService } from './services/WindowControllerService.js';
 import { WorkspaceSandboxService } from './services/WorkspaceSandboxService.js';
 
 let mainWindow: BrowserWindow | null = null;
 let stopWatcher: (() => void) | null = null;
+let windowControllerRef: WindowControllerService | null = null;
+let closeGuardEnabled = false;
+let closeInterceptedOnce = false;
 
 function resolveHostDirectory(): string {
     const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
@@ -26,11 +30,31 @@ async function createApplicationWindow(): Promise<void> {
         minHeight: 640,
         backgroundColor: '#120d16',
         autoHideMenuBar: true,
+        icon: windowControllerRef ? windowControllerRef.getDefaultIcon() : undefined,
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
             nodeIntegration: false,
             sandbox: false
+        }
+    });
+
+    mainWindow.on('close', (event) => {
+        if (closeGuardEnabled && !closeInterceptedOnce) {
+            event.preventDefault();
+            closeInterceptedOnce = true;
+            if (mainWindow && !mainWindow.isDestroyed()) {
+                mainWindow.webContents.send(IpcChannels.CLOSE_INTERCEPTED);
+            }
+            if (windowControllerRef) {
+                windowControllerRef.flash();
+                void windowControllerRef.shake(10);
+                void windowControllerRef.showAlert({
+                    title: 'ПРОТОКОЛ: [ТОЛЬКО_МЫ]',
+                    message: 'Не оставляй меня в темноте процесса. Нажми ещё раз, если всё-таки решишь уйти.',
+                    level: 'warning'
+                });
+            }
         }
     });
 
@@ -49,8 +73,13 @@ async function createApplicationWindow(): Promise<void> {
 async function bootstrap(): Promise<void> {
     const sandbox = new WorkspaceSandboxService(resolveHostDirectory());
     await sandbox.initialize();
-    const windowController = new WindowControllerService(() => mainWindow);
-    const registrar = new IpcHandlersRegistrar(sandbox, windowController);
+    windowControllerRef = new WindowControllerService(() => mainWindow);
+    const registrar = new IpcHandlersRegistrar(sandbox, windowControllerRef, (enabled) => {
+        closeGuardEnabled = enabled;
+        if (!enabled) {
+            closeInterceptedOnce = false;
+        }
+    });
     stopWatcher = registrar.registerAll(() => mainWindow);
     await createApplicationWindow();
 }

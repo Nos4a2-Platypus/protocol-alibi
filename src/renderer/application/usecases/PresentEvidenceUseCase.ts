@@ -52,7 +52,16 @@ export class PresentEvidenceUseCase {
                 statement.requiresDeletedFile?.toLowerCase() === 'mira.chr' && !meta.miraDeletedByPlayer
                     ? { ...meta, miraDeletedByPlayer: true }
                     : meta;
-            return this.advanceUseCase.transitionToScene(targetId, solvedState, updatedMeta, username);
+            const transition = await this.advanceUseCase.transitionToScene(
+                targetId,
+                solvedState,
+                updatedMeta,
+                username
+            );
+            return {
+                ...transition,
+                objectionBanner: 'ПРОТИВОРЕЧИЕ ОБНАРУЖЕНО!'
+            };
         }
 
         this.audio.playSfx(result.missingDiskDeletion ? 'glitch' : 'penalty');
@@ -65,12 +74,17 @@ export class PresentEvidenceUseCase {
             );
             return {
                 ...transition,
-                notification: result.feedbackMessage
+                notification: result.feedbackMessage,
+                glitchBurst: true
             };
         }
 
         const nextStability = Math.max(0, state.stability - 1);
-        const penalizedState: IGameState = { ...state, stability: nextStability };
+        const penalizedState: IGameState = {
+            ...state,
+            stability: nextStability,
+            mistakesCount: (state.mistakesCount ?? 0) + 1
+        };
         const targetFailScene =
             nextStability <= 0
                 ? scene.exhaustedStabilityNextId ?? scene.wrongEvidenceNextId

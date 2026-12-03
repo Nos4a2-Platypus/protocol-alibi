@@ -1,15 +1,15 @@
+import type { CharacterId } from '../types/CharacterTypes';
 import type { MusicTrackId, SfxId } from '../types/SceneTypes';
 
-/** Contract for the self-contained procedural Web Audio synthesizer. */
 export interface IAudioSynthesizer {
-    /** Unlocks browser AudioContext upon first user gesture. */
     unlock(): void;
-    /** Transitions background procedural soundtrack to target track. */
     playTrack(track: MusicTrackId): void;
-    /** Plays an immediate synthesized sound effect. */
-    playSfx(sfx: SfxId): void;
-    /** Mutes or unmutes all procedural audio output. */
+    playSfx(sfx: SfxId, speakerId?: CharacterId): void;
     setMuted(muted: boolean): void;
-    /** @returns True if audio output is currently muted. */
     isMuted(): boolean;
+    setVolume(volume: number): void;
+    getVolume(): number;
+    setDistortion(intensity: number): void;
+    setRainAmbience(enabled: boolean): void;
+    setHeartbeat(enabled: boolean): void;
 }

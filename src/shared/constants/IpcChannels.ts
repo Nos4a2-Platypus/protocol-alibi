@@ -8,5 +8,9 @@ export const IpcChannels = {
     SET_WINDOW_TITLE: 'alibi:set-window-title',
     SHAKE_WINDOW: 'alibi:shake-window',
     SHOW_SYSTEM_ALERT: 'alibi:show-system-alert',
+    SET_CLOSE_GUARD: 'alibi:set-close-guard',
+    SET_CORRUPTED_ICON: 'alibi:set-corrupted-icon',
+    FLASH_WINDOW: 'alibi:flash-window',
+    CLOSE_INTERCEPTED: 'alibi:close-intercepted',
     WORKSPACE_CHANGED: 'alibi:workspace-changed'
 } as const;

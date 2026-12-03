@@ -16,6 +16,30 @@ import { LocalStorageStateRepository } from './infrastructure/persistence/LocalS
 import { GameViewport } from './presentation/components/GameViewport';
 import './presentation/styles/theme.css';
 
+async function loadOptionalFonts(): Promise<void> {
+    const specs: Array<[string, string]> = [
+        ['AlibiDisplay', './fonts/CormorantGaramond.woff2'],
+        ['AlibiBody', './fonts/Manrope.woff2'],
+        ['AlibiMono', './fonts/JetBrainsMono.woff2']
+    ];
+    for (const [family, url] of specs) {
+        try {
+            const response = await fetch(url);
+            if (!response.ok) {
+                continue;
+            }
+            const buffer = await response.arrayBuffer();
+            const face = new FontFace(family, buffer);
+            await face.load();
+            document.fonts.add(face);
+        } catch {
+            // Optional local font absent; CSS system fallback remains active
+        }
+    }
+}
+
+void loadOptionalFonts();
+
 const ipc = new RendererIpcBridgeAdapter();
 const audio = new WebAudioSynthesizer();
 const scenes = new SceneRepository();

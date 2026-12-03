@@ -4,6 +4,7 @@ import type { SceneNode } from '../../domain/types/SceneTypes';
 import { ACT_ONE_SCENES } from './ActOneScenes';
 import { ACT_TWO_EXTENDED_SCENES } from './ActTwoExtendedScenes';
 import { ACT_TWO_META_SCENES } from './ActTwoMetaScenes';
+import { BONUS_EPISODE_SCENES } from './BonusEpisodeScenes';
 import { INVESTIGATION_SCENES } from './InvestigationScenes';
 import { PROLOGUE_SCENES } from './PrologueScenes';
 
@@ -16,7 +17,8 @@ export class SceneRepository implements ISceneRepository {
             ...INVESTIGATION_SCENES,
             ...ACT_ONE_SCENES,
             ...ACT_TWO_META_SCENES,
-            ...ACT_TWO_EXTENDED_SCENES
+            ...ACT_TWO_EXTENDED_SCENES,
+            ...BONUS_EPISODE_SCENES
         ];
         this.sceneMap = new Map(allScenes.map((node) => [node.id, node]));
     }

@@ -17,6 +17,17 @@ const bridge: IIpcBridge = {
     shakeWindow: (intensity: number) => ipcRenderer.invoke(IpcChannels.SHAKE_WINDOW, intensity),
     showSystemAlert: (alert: SystemAlertDto) =>
         ipcRenderer.invoke(IpcChannels.SHOW_SYSTEM_ALERT, alert),
+    setCloseGuard: (enabled: boolean) => ipcRenderer.invoke(IpcChannels.SET_CLOSE_GUARD, enabled),
+    setCorruptedWindowState: (corrupted: boolean) =>
+        ipcRenderer.invoke(IpcChannels.SET_CORRUPTED_ICON, corrupted),
+    flashWindow: () => ipcRenderer.invoke(IpcChannels.FLASH_WINDOW),
+    onCloseIntercepted: (listener: () => void) => {
+        const wrapped = () => listener();
+        ipcRenderer.on(IpcChannels.CLOSE_INTERCEPTED, wrapped);
+        return () => {
+            ipcRenderer.removeListener(IpcChannels.CLOSE_INTERCEPTED, wrapped);
+        };
+    },
     onWorkspaceChanged: (listener: (event: WorkspaceWatchEvent) => void) => {
         const wrapped = (_evt: unknown, payload: WorkspaceWatchEvent) => listener(payload);
         ipcRenderer.on(IpcChannels.WORKSPACE_CHANGED, wrapped);

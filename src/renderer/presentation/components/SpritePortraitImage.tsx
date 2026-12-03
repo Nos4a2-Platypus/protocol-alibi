@@ -47,12 +47,12 @@ export function useExternalSpriteSrc(
     useEffect(() => {
         let cancelled = false;
         const resolve = async () => {
-            const emotionUrl = `./sprites/${id}_${emotion}.png`;
+            const emotionUrl = './sprites/' + id + '_' + emotion + '.png';
             if (await loadImage(emotionUrl)) {
                 if (!cancelled) setSrc(emotionUrl);
                 return;
             }
-            const baseUrl = `./sprites/${id}.png`;
+            const baseUrl = './sprites/' + id + '.png';
             if (await loadImage(baseUrl)) {
                 if (!cancelled) setSrc(baseUrl);
                 return;
@@ -76,10 +76,10 @@ export function SpritePortraitImage(props: SpritePortraitImageProps) {
             alt={props.id}
             draggable={false}
             style={{
-                height: '72vh',
-                minHeight: 460,
-                maxHeight: 740,
-                maxWidth: '34vw',
+                height: '80vh',
+                minHeight: 500,
+                maxHeight: 820,
+                maxWidth: '38vw',
                 objectFit: 'contain',
                 objectPosition: 'bottom center',
                 filter,

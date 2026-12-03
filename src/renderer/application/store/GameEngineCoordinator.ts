@@ -7,7 +7,8 @@ import type { ISceneRepository } from '../../domain/contracts/ISceneRepository';
 import type { IEvidenceItem } from '../../domain/types/EvidenceTypes';
 import type { EngineViewSnapshot, IGameState, IMetaMemoryState } from '../../domain/types/GameStateTypes';
 import type { SceneNode } from '../../domain/types/SceneTypes';
-import type { AdvanceDialogueUseCase } from '../usecases/AdvanceDialogueUseCase';
+import { grantAchievement } from '../services/AchievementService';
+import { resolveSceneRawText, type AdvanceDialogueUseCase } from '../usecases/AdvanceDialogueUseCase';
 import type { MakeChoiceUseCase } from '../usecases/MakeChoiceUseCase';
 import type { PresentEvidenceUseCase } from '../usecases/PresentEvidenceUseCase';
 import type { StartNewCycleUseCase } from '../usecases/StartNewCycleUseCase';
@@ -28,6 +29,9 @@ export class GameEngineCoordinator {
     private readonly listeners = new Set<() => void>();
     private snapshot: EngineViewSnapshot;
     private stopWatcher: (() => void) | null = null;
+    private stopCloseWatcher: (() => void) | null = null;
+    private bannerTimer: number | null = null;
+    private burstTimer: number | null = null;
 
     constructor(deps: {
         scenes: ISceneRepository;
@@ -68,10 +72,7 @@ export class GameEngineCoordinator {
             this.ipc.listWorkspaceFiles()
         ]);
         const metaMemory = this.stateRepo.loadMetaMemory();
-        const title = metaMemory.kirDeleted
-            ? 'Протокол: [ТОЛЬКО_МЫ]'
-            : 'Клуб детективных историй «Алиби»';
-        await this.ipc.setWindowTitle(title);
+        await this.ipc.setWindowTitle(this.resolveMenuWindowTitle(metaMemory));
 
         this.snapshot = {
             ...this.snapshot,
@@ -80,17 +81,35 @@ export class GameEngineCoordinator {
             workspacePath,
             workspaceFiles
         };
+        await this.syncWindowChrome();
         if (this.stopWatcher) {
             this.stopWatcher();
         }
         this.stopWatcher = this.ipc.onWorkspaceChanged((event) => {
             void this.handleWorkspaceEvent(event.files, event.eventType, event.fileName);
         });
+        if (this.stopCloseWatcher) {
+            this.stopCloseWatcher();
+        }
+        this.stopCloseWatcher = this.ipc.onCloseIntercepted(() => {
+            const res = grantAchievement(this.snapshot.metaMemory, 'disobedient');
+            this.stateRepo.saveMetaMemory(res.meta);
+            this.snapshot = {
+                ...this.snapshot,
+                metaMemory: res.meta,
+                notification: res.unlockedTitle ?? this.snapshot.notification
+            };
+            this.emitChange();
+        });
         this.emitChange();
     }
 
     public getCurrentScene(): SceneNode | null {
         return this.scenes.getSceneById(this.snapshot.gameState.currentSceneId);
+    }
+
+    public getResolvedSceneText(scene: SceneNode): string {
+        return resolveSceneRawText(scene, this.snapshot.metaMemory, this.snapshot.gameState.flags);
     }
 
     public getOwnedEvidence(): IEvidenceItem[] {
@@ -111,8 +130,24 @@ export class GameEngineCoordinator {
             gameState: result.gameState,
             metaMemory: result.metaMemory,
             workspaceFiles: files,
+            endingSummary: null,
             notification: resetMeta ? 'Цикл и ./workspace/ восстановлены' : null
         };
+        await this.syncWindowChrome();
+        this.emitChange();
+    }
+
+    public async startBonusEpisode(): Promise<void> {
+        this.audio.unlock();
+        const result = await this.startUseCase.startBonusEpisode();
+        this.snapshot = {
+            ...this.snapshot,
+            gameState: result.gameState,
+            metaMemory: result.metaMemory,
+            endingSummary: null,
+            notification: null
+        };
+        await this.syncWindowChrome();
         this.emitChange();
     }
 
@@ -127,9 +162,15 @@ export class GameEngineCoordinator {
         const activeState: IGameState = { ...saved, mode: 'playing' };
         const scene = this.scenes.getSceneById(activeState.currentSceneId);
         if (scene) {
+            this.audio.setDistortion(scene.glitchIntensity);
+            this.audio.setRainAmbience(scene.background === 'interrogation');
             this.audio.playTrack(scene.music);
+            if (scene.windowTitle) {
+                await this.ipc.setWindowTitle(scene.windowTitle);
+            }
         }
-        this.snapshot = { ...this.snapshot, gameState: activeState };
+        this.snapshot = { ...this.snapshot, gameState: activeState, endingSummary: null };
+        await this.syncWindowChrome();
         this.emitChange();
     }
 
@@ -140,7 +181,14 @@ export class GameEngineCoordinator {
             this.snapshot.metaMemory,
             this.snapshot.osUsername
         );
-        await this.applyTransition(res.gameState, res.metaMemory, res.notification);
+        await this.applyTransition(
+            res.gameState,
+            res.metaMemory,
+            res.notification,
+            res.objectionBanner,
+            res.glitchBurst,
+            res.completedEndingTitle
+        );
     }
 
     public async selectChoice(choiceId: string): Promise<void> {
@@ -151,7 +199,14 @@ export class GameEngineCoordinator {
             this.snapshot.metaMemory,
             this.snapshot.osUsername
         );
-        await this.applyTransition(res.gameState, res.metaMemory, res.notification);
+        await this.applyTransition(
+            res.gameState,
+            res.metaMemory,
+            res.notification,
+            res.objectionBanner,
+            res.glitchBurst,
+            res.completedEndingTitle
+        );
     }
 
     public async presentEvidence(evidenceId: string, statementId: string): Promise<void> {
@@ -164,7 +219,29 @@ export class GameEngineCoordinator {
             this.snapshot.workspaceFiles,
             this.snapshot.osUsername
         );
-        await this.applyTransition(res.gameState, res.metaMemory, res.notification);
+        await this.applyTransition(
+            res.gameState,
+            res.metaMemory,
+            res.notification,
+            res.objectionBanner,
+            res.glitchBurst,
+            res.completedEndingTitle
+        );
+    }
+
+    public addFlag(flag: string): void {
+        if (this.snapshot.gameState.flags.includes(flag)) {
+            return;
+        }
+        const nextState: IGameState = {
+            ...this.snapshot.gameState,
+            flags: [...this.snapshot.gameState.flags, flag]
+        };
+        if (!nextState.currentSceneId.startsWith('ep0_')) {
+            this.stateRepo.saveGameState(nextState);
+        }
+        this.snapshot = { ...this.snapshot, gameState: nextState };
+        this.emitChange();
     }
 
     public async openWorkspaceFolder(): Promise<void> {
@@ -184,19 +261,60 @@ export class GameEngineCoordinator {
         this.emitChange();
     }
 
+    public setVolume(volume: number): void {
+        this.audio.unlock();
+        const clamped = Math.max(0, Math.min(1, volume));
+        this.audio.setVolume(clamped);
+        this.snapshot = { ...this.snapshot, volume: clamped };
+        this.emitChange();
+    }
+
+    public setTextSpeed(textSpeedMs: number): void {
+        this.snapshot = { ...this.snapshot, textSpeedMs };
+        this.emitChange();
+    }
+
+    public toggleAutoPlay(): void {
+        this.snapshot = { ...this.snapshot, autoPlay: !this.snapshot.autoPlay };
+        this.emitChange();
+    }
+
     public returnToMenu(): void {
-        const menuTrack = this.snapshot.metaMemory.kirDeleted ? 'distorted_menu' : 'cozy_club';
+        const meta = this.snapshot.metaMemory;
+        const menuTrack = meta.kirDeleted ? 'distorted_menu' : 'cozy_club';
+        this.audio.setRainAmbience(false);
+        this.audio.setHeartbeat(false);
+        this.audio.setDistortion(meta.kirDeleted ? 0.35 : 0);
         this.audio.playTrack(menuTrack);
+        void this.ipc.setWindowTitle(this.resolveMenuWindowTitle(meta));
         this.snapshot = {
             ...this.snapshot,
+            autoPlay: false,
+            endingSummary: null,
             gameState: { ...this.snapshot.gameState, mode: 'menu' }
         };
+        void this.syncWindowChrome();
         this.emitChange();
     }
 
     public dismissNotification(): void {
         this.snapshot = { ...this.snapshot, notification: null };
         this.emitChange();
+    }
+
+    public dismissEndingSummary(): void {
+        this.snapshot = { ...this.snapshot, endingSummary: null };
+        this.emitChange();
+    }
+
+    private resolveMenuWindowTitle(meta: IMetaMemoryState): string {
+        if (meta.kirDeleted && !meta.miraDeletedByPlayer) {
+            return 'Протокол: [ТОЛЬКО_МЫ]';
+        }
+        if (meta.kirDeleted) {
+            return 'Протокол: [ПУСТОЙ_КЛУБ]';
+        }
+        return 'Клуб детективных историй «Алиби»';
     }
 
     private async handleWorkspaceEvent(
@@ -217,26 +335,95 @@ export class GameEngineCoordinator {
             metaMemory: res.metaMemory,
             notification: res.notification
         };
+        this.triggerObjectionBanner(res.objectionBanner);
+        if (res.glitchBurst) {
+            this.triggerRgbBurst();
+        }
+        await this.syncWindowChrome();
         this.emitChange();
     }
 
     private async applyTransition(
         gameState: IGameState,
         metaMemory: IMetaMemoryState,
-        notification: string | null
+        notification: string | null,
+        objectionBanner?: string | null,
+        glitchBurst?: boolean,
+        completedEndingTitle?: string
     ): Promise<void> {
         const files = await this.ipc.listWorkspaceFiles();
         if (gameState.mode === 'menu') {
+            this.audio.setRainAmbience(false);
+            this.audio.setHeartbeat(false);
+            this.audio.setDistortion(metaMemory.kirDeleted ? 0.35 : 0);
             this.audio.playTrack(metaMemory.kirDeleted ? 'distorted_menu' : 'cozy_club');
+            await this.ipc.setWindowTitle(this.resolveMenuWindowTitle(metaMemory));
         }
+        const endingSummary = completedEndingTitle
+            ? {
+                  endingTitle: completedEndingTitle,
+                  evidenceCount: gameState.evidenceIds.length,
+                  mistakesCount: gameState.mistakesCount ?? 0,
+                  flags: [...gameState.flags],
+                  meta: metaMemory
+              }
+            : null;
         this.snapshot = {
             ...this.snapshot,
             gameState,
             metaMemory,
             workspaceFiles: files,
-            notification
+            notification,
+            endingSummary,
+            autoPlay: gameState.mode === 'menu' ? false : this.snapshot.autoPlay
         };
+        this.triggerObjectionBanner(objectionBanner);
+        if (glitchBurst) {
+            this.triggerRgbBurst();
+        }
+        await this.syncWindowChrome();
         this.emitChange();
+    }
+
+    private triggerObjectionBanner(text?: string | null): void {
+        if (!text) {
+            return;
+        }
+        if (this.bannerTimer !== null) {
+            window.clearTimeout(this.bannerTimer);
+        }
+        this.snapshot = { ...this.snapshot, objectionBanner: text };
+        this.bannerTimer = window.setTimeout(() => {
+            this.bannerTimer = null;
+            this.snapshot = { ...this.snapshot, objectionBanner: null };
+            this.emitChange();
+        }, 1500);
+    }
+
+    private triggerRgbBurst(): void {
+        if (this.burstTimer !== null) {
+            window.clearTimeout(this.burstTimer);
+        }
+        this.snapshot = { ...this.snapshot, rgbBurstActive: true };
+        this.burstTimer = window.setTimeout(() => {
+            this.burstTimer = null;
+            this.snapshot = { ...this.snapshot, rgbBurstActive: false };
+            this.emitChange();
+        }, 180);
+    }
+
+    private async syncWindowChrome(): Promise<void> {
+        const isBonus = this.snapshot.gameState.currentSceneId.startsWith('ep0_');
+        const shouldGuard =
+            !isBonus &&
+            this.snapshot.gameState.mode === 'playing' &&
+            this.snapshot.metaMemory.kirDeleted &&
+            !this.snapshot.metaMemory.miraDeletedByPlayer;
+        const isCorruptedIcon = !isBonus && this.snapshot.metaMemory.kirDeleted;
+        await Promise.all([
+            this.ipc.setCloseGuard(shouldGuard),
+            this.ipc.setCorruptedWindowState(isCorruptedIcon)
+        ]);
     }
 
     private buildInitialSnapshot(): EngineViewSnapshot {
@@ -247,6 +434,7 @@ export class GameEngineCoordinator {
                 currentSceneId: this.scenes.getInitialSceneId(metaMemory),
                 act: metaMemory.kirDeleted ? 2 : 0,
                 stability: 3,
+                mistakesCount: 0,
                 evidenceIds: [],
                 flags: [],
                 solvedCrossExams: [],
@@ -257,19 +445,35 @@ export class GameEngineCoordinator {
             workspacePath: './workspace',
             workspaceFiles: [],
             notification: null,
-            isMuted: false
+            objectionBanner: null,
+            endingSummary: null,
+            rgbBurstActive: false,
+            isMuted: false,
+            volume: 0.8,
+            textSpeedMs: 18,
+            autoPlay: false
         };
     }
 
     private isResumableSave(saved: IGameState | null): boolean {
-        if (!saved) {
+        if (!saved || saved.stability <= 0) {
             return false;
         }
-        return (
-            saved.stability > 0 &&
-            !saved.currentSceneId.startsWith('ce_gameover') &&
-            saved.currentSceneId !== 'end_gameover_abort'
-        );
+        if (
+            saved.currentSceneId.startsWith('ce_gameover') ||
+            saved.currentSceneId === 'end_gameover_abort' ||
+            saved.currentSceneId.startsWith('ep0_')
+        ) {
+            return false;
+        }
+        const scene = this.scenes.getSceneById(saved.currentSceneId);
+        if (!scene) {
+            return false;
+        }
+        if (scene.kind === 'dialogue' && scene.isEnding) {
+            return false;
+        }
+        return true;
     }
 
     private emitChange(): void {

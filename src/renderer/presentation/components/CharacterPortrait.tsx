@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { CharacterEmotion, CharacterSlot, CharacterStageState } from '../../domain/types/CharacterTypes';
 import { CHARACTER_VISUALS, type CharacterVisualProfile } from './CharacterVisualDefs';
 import { SpritePortraitImage, useExternalSpriteSrc } from './SpritePortraitImage';
@@ -112,7 +113,12 @@ function renderFrontHair(profile: CharacterVisualProfile, gradId: string) {
     );
 }
 
-function renderEyesAndBrows(emotion: CharacterEmotion, profile: CharacterVisualProfile, irisGradId: string) {
+function renderEyesAndBrows(
+    emotion: CharacterEmotion,
+    profile: CharacterVisualProfile,
+    irisGradId: string,
+    gazeOffset: { x: number; y: number }
+) {
     const browOffset = emotion === 'possessive' ? 6 : emotion === 'sad' ? -6 : emotion === 'thinking' ? -4 : 0;
     const isClosed = emotion === 'happy';
     const isGlitch = emotion === 'glitched' || emotion === 'broken';
@@ -138,14 +144,20 @@ function renderEyesAndBrows(emotion: CharacterEmotion, profile: CharacterVisualP
                 </g>
             )}
             {!isClosed && !isGlitch && (
-                <g>
+                <g className="eye-blink-group">
                     {[158, 222].map((cx) => (
                         <g key={cx}>
                             <ellipse cx={cx} cy="145" rx="16" ry={eyeHeight} fill="#ffffff" />
-                            <ellipse cx={cx} cy="146" rx="10.5" ry={eyeHeight - 1.2} fill={emotion === 'possessive' ? '#ef233c' : `url(#${irisGradId})`} />
-                            <circle cx={cx} cy="146.5" r={5 * pupilScale} fill="#120916" />
-                            <circle cx={cx - 4.2} cy="141" r="3.4" fill="#ffffff" />
-                            <circle cx={cx + 3.6} cy="151" r="1.7" fill="#ffffff" opacity="0.88" />
+                            <ellipse
+                                cx={cx + gazeOffset.x}
+                                cy={146 + gazeOffset.y}
+                                rx="10.5"
+                                ry={eyeHeight - 1.2}
+                                fill={emotion === 'possessive' ? '#ef233c' : `url(#${irisGradId})`}
+                            />
+                            <circle cx={cx + gazeOffset.x} cy={146.5 + gazeOffset.y} r={5 * pupilScale} fill="#120916" />
+                            <circle cx={cx - 4.2 + gazeOffset.x * 0.5} cy={141 + gazeOffset.y * 0.5} r="3.4" fill="#ffffff" />
+                            <circle cx={cx + 3.6 + gazeOffset.x * 0.5} cy={151 + gazeOffset.y * 0.5} r="1.7" fill="#ffffff" opacity="0.88" />
                             <path d={`M${cx - 18} 139 Q${cx} 129 ${cx + 18} 139`} stroke="#1a101d" strokeWidth="3.8" fill="none" strokeLinecap="round" />
                         </g>
                     ))}
@@ -189,16 +201,43 @@ function slotTransform(slot: CharacterSlot): string {
 
 export function CharacterPortrait({ character }: { character: CharacterStageState }) {
     const spriteSrc = useExternalSpriteSrc(character.id, character.emotion);
+    const [gaze, setGaze] = useState({ x: 0, y: 0 });
+
+    const shouldTrackCursor =
+        character.id === 'mira' && (character.corruptionLevel > 0.25 || character.emotion === 'possessive');
+
+    useEffect(() => {
+        if (!shouldTrackCursor) {
+            setGaze({ x: 0, y: 0 });
+            return;
+        }
+        const onMove = (event: MouseEvent) => {
+            const nx = (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 6;
+            const ny = (event.clientY / Math.max(1, window.innerHeight) - 0.5) * 4;
+            setGaze({ x: nx, y: ny });
+        };
+        window.addEventListener('mousemove', onMove);
+        return () => window.removeEventListener('mousemove', onMove);
+    }, [shouldTrackCursor]);
+
     const profile = CHARACTER_VISUALS[character.id];
     const hairGradId = `hair_${character.id}`;
     const irisGradId = `iris_${character.id}`;
     const shiftX = character.corruptionLevel > 0.45 ? 3 : 0;
 
+    const animClass =
+        character.emotion === 'shocked'
+            ? 'portrait-shock'
+            : character.highlighted
+            ? 'portrait-breathe'
+            : '';
+
     const wrapperStyle = {
         position: 'absolute' as const,
-        bottom: 0,
-        transform: `${slotTransform(character.slot)} translateY(${character.highlighted ? -6 : 6}px) ${character.highlighted ? 'scale(1.02)' : 'scale(0.94)'}`,
-        filter: character.highlighted ? 'brightness(1)' : 'brightness(0.62)',
+        bottom: -14,
+        transformOrigin: 'bottom center',
+        transform: `${slotTransform(character.slot)} translateY(${character.highlighted ? 0 : 8}px) ${character.highlighted ? 'scale(1.02)' : 'scale(0.94)'}`,
+        filter: character.highlighted ? 'brightness(1)' : 'brightness(0.68)',
         transition: 'transform 0.25s ease, filter 0.25s ease',
         pointerEvents: 'none' as const
     };
@@ -206,60 +245,64 @@ export function CharacterPortrait({ character }: { character: CharacterStageStat
     if (spriteSrc) {
         return (
             <div style={wrapperStyle}>
-                <SpritePortraitImage
-                    src={spriteSrc}
-                    id={character.id}
-                    emotion={character.emotion}
-                    corruptionLevel={character.corruptionLevel}
-                />
+                <div className={animClass}>
+                    <SpritePortraitImage
+                        src={spriteSrc}
+                        id={character.id}
+                        emotion={character.emotion}
+                        corruptionLevel={character.corruptionLevel}
+                    />
+                </div>
             </div>
         );
     }
 
     return (
         <div style={wrapperStyle}>
-            <svg width="380" height="460" viewBox="0 0 380 460" style={{ transform: `translateX(${shiftX}px)` }}>
-                <defs>
-                    <linearGradient id={hairGradId} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={profile.hairLight} />
-                        <stop offset="100%" stopColor={profile.hairDark} />
-                    </linearGradient>
-                    <linearGradient id={irisGradId} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={profile.irisTop} />
-                        <stop offset="100%" stopColor={profile.irisBottom} />
-                    </linearGradient>
-                </defs>
+            <div className={animClass}>
+                <svg width="380" height="460" viewBox="0 0 380 460" style={{ transform: `translateX(${shiftX}px)` }}>
+                    <defs>
+                        <linearGradient id={hairGradId} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={profile.hairLight} />
+                            <stop offset="100%" stopColor={profile.hairDark} />
+                        </linearGradient>
+                        <linearGradient id={irisGradId} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={profile.irisTop} />
+                            <stop offset="100%" stopColor={profile.irisBottom} />
+                        </linearGradient>
+                    </defs>
 
-                {renderBackHair(profile, hairGradId)}
-                {renderOutfit(profile)}
+                    {renderBackHair(profile, hairGradId)}
+                    {renderOutfit(profile)}
 
-                <rect x="172" y="194" width="36" height="36" rx="12" fill={profile.skin} />
-                <polygon points="172,202 208,202 190,220" fill={profile.skinShadow} />
+                    <rect x="172" y="194" width="36" height="36" rx="12" fill={profile.skin} />
+                    <polygon points="172,202 208,202 190,220" fill={profile.skinShadow} />
 
-                <ellipse cx="131" cy="152" rx="8" ry="12" fill={profile.skinShadow} />
-                <ellipse cx="249" cy="152" rx="8" ry="12" fill={profile.skinShadow} />
-                <path
-                    d="M132 114 C132 72, 248 72, 248 114 C248 164, 226 198, 190 206 C154 198, 132 164, 132 114 Z"
-                    fill={profile.skin}
-                />
-                <ellipse cx="148" cy="164" rx="12" ry="5" fill="#ff8fa3" opacity="0.32" />
-                <ellipse cx="232" cy="164" rx="12" ry="5" fill="#ff8fa3" opacity="0.32" />
-                <path d="M190 158 L188 166 L192 167" stroke={profile.skinShadow} strokeWidth="2" fill="none" strokeLinecap="round" />
+                    <ellipse cx="131" cy="152" rx="8" ry="12" fill={profile.skinShadow} />
+                    <ellipse cx="249" cy="152" rx="8" ry="12" fill={profile.skinShadow} />
+                    <path
+                        d="M132 114 C132 72, 248 72, 248 114 C248 164, 226 198, 190 206 C154 198, 132 164, 132 114 Z"
+                        fill={profile.skin}
+                    />
+                    <ellipse cx="148" cy="164" rx="12" ry="5" fill="#ff8fa3" opacity="0.32" />
+                    <ellipse cx="232" cy="164" rx="12" ry="5" fill="#ff8fa3" opacity="0.32" />
+                    <path d="M190 158 L188 166 L192 167" stroke={profile.skinShadow} strokeWidth="2" fill="none" strokeLinecap="round" />
 
-                {renderEyesAndBrows(character.emotion, profile, irisGradId)}
-                {renderMouth(character.emotion)}
-                {renderFrontHair(profile, hairGradId)}
+                    {renderEyesAndBrows(character.emotion, profile, irisGradId, gaze)}
+                    {renderMouth(character.emotion)}
+                    {renderFrontHair(profile, hairGradId)}
 
-                {character.emotion === 'possessive' && (
-                    <rect x="128" y="72" width="124" height="58" fill="#090208" opacity="0.38" rx="30" />
-                )}
-                {character.corruptionLevel > 0.35 && (
-                    <g opacity={character.corruptionLevel * 0.72}>
-                        <rect x="64" y="142" width="252" height="5" fill="#ff0054" />
-                        <rect x="92" y="274" width="196" height="3" fill="#00f5d4" />
-                    </g>
-                )}
-            </svg>
+                    {character.emotion === 'possessive' && (
+                        <rect x="128" y="72" width="124" height="58" fill="#090208" opacity="0.38" rx="30" />
+                    )}
+                    {character.corruptionLevel > 0.35 && (
+                        <g opacity={character.corruptionLevel * 0.72}>
+                            <rect x="64" y="142" width="252" height="5" fill="#ff0054" />
+                            <rect x="92" y="274" width="196" height="3" fill="#00f5d4" />
+                        </g>
+                    )}
+                </svg>
+            </div>
         </div>
     );
 }

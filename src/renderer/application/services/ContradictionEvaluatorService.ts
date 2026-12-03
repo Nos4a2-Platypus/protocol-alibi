@@ -24,7 +24,7 @@ export class ContradictionEvaluatorService implements IContradictionEvaluator {
                 return {
                     matched: false,
                     missingDiskDeletion: statement.requiresDeletedFile,
-                    feedbackMessage: `Улика верна, но файл ${statement.requiresDeletedFile} всё ещё существует в ./workspace/! Удали его снаружи — или выбери принудительный разрыв.`
+                    feedbackMessage: `Замок на ${statement.requiresDeletedFile} в ./workspace/ всё ещё активен — изнутри интерфейса его не снять.`
                 };
             }
         }

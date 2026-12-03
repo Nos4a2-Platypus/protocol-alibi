@@ -25,7 +25,10 @@ export class LocalStorageStateRepository implements IGameStateRepository {
     public loadMetaMemory(): IMetaMemoryState {
         try {
             const raw = window.localStorage.getItem(META_KEY);
-            return raw ? (JSON.parse(raw) as IMetaMemoryState) : this.defaultMeta();
+            if (!raw) {
+                return this.defaultMeta();
+            }
+            return { ...this.defaultMeta(), ...(JSON.parse(raw) as Partial<IMetaMemoryState>) };
         } catch {
             return this.defaultMeta();
         }
@@ -48,8 +51,12 @@ export class LocalStorageStateRepository implements IGameStateRepository {
             actReached: 0,
             kirDeleted: false,
             miraDeletedByPlayer: false,
+            kirSavedByPlayer: false,
+            likaDeleted: false,
+            likaCorrupted: false,
             playerInspectedWorkspace: false,
-            unlockedEndings: []
+            unlockedEndings: [],
+            unlockedAchievements: []
         };
     }
 }

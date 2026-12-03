@@ -1,4 +1,17 @@
-/** Represents a collectible clue or disk-linked meta-clue used in Cross-Examination. */
+export type EvidenceIconId =
+    | 'charter'
+    | 'cup'
+    | 'watch'
+    | 'chalk'
+    | 'window'
+    | 'keycard'
+    | 'note'
+    | 'log'
+    | 'script'
+    | 'sos'
+    | 'chr'
+    | 'archive';
+
 export interface IEvidenceItem {
     id: string;
     title: string;
@@ -6,4 +19,5 @@ export interface IEvidenceItem {
     sourceLabel: string;
     isMetaEvidence: boolean;
     linkedFileName?: string;
+    icon?: EvidenceIconId;
 }

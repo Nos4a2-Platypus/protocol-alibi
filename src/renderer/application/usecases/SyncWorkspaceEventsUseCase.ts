@@ -29,12 +29,90 @@ export class SyncWorkspaceEventsUseCase {
             ...meta,
             playerInspectedWorkspace: true
         };
-        const hasMira = event.files.some((file) => file.name.toLowerCase() === 'mira.chr');
-        const inActTwoBreakWindow =
-            state.mode === 'playing' &&
-            (state.currentSceneId === 'act2_04' || state.currentSceneId === 'act2_05');
 
-        if (inActTwoBreakWindow && !hasMira && !updatedMeta.miraDeletedByPlayer) {
+        const isBonus = state.currentSceneId.startsWith('ep0_');
+        const isTerminalScreen =
+            state.currentSceneId.startsWith('end_') ||
+            state.currentSceneId.startsWith('ce_gameover');
+        const isPlayableMain = state.mode === 'playing' && !isTerminalScreen && !isBonus;
+        const isActTwoActive = isPlayableMain && state.act === 2;
+
+        const kirFile = event.files.find((file) => file.name.toLowerCase() === 'kir.chr');
+        if (isActTwoActive && kirFile && updatedMeta.kirDeleted && !updatedMeta.kirSavedByPlayer) {
+            updatedMeta = {
+                ...updatedMeta,
+                kirSavedByPlayer: true,
+                kirDeleted: false
+            };
+            this.audio.playSfx('objection');
+            const transition = await this.advanceUseCase.transitionToScene(
+                'act2_secret_kir_return',
+                state,
+                updatedMeta,
+                username
+            );
+            return {
+                ...transition,
+                objectionBanner: 'КИР ВОССТАНОВЛЕН ИЗ БЭКАПА!',
+                notification: 'ОБНАРУЖЕНО ВОССТАНОВЛЕНИЕ kir.chr В ./workspace/!'
+            };
+        }
+
+        const likaFile = event.files.find((file) => file.name.toLowerCase() === 'lika.chr');
+        if (isPlayableMain && !likaFile && !updatedMeta.likaDeleted) {
+            updatedMeta = { ...updatedMeta, likaDeleted: true };
+            const flaggedState: IGameState = {
+                ...state,
+                flags: [...new Set([...state.flags, 'lika_deleted_flag'])]
+            };
+            if (state.act === 0 && !state.currentSceneId.startsWith('poem_') && !state.currentSceneId.startsWith('hallway_')) {
+                this.audio.playSfx('glitch');
+                const transition = await this.advanceUseCase.transitionToScene(
+                    'pro_lika_deleted_shock',
+                    flaggedState,
+                    updatedMeta,
+                    username
+                );
+                return {
+                    ...transition,
+                    glitchBurst: true,
+                    notification: 'СБОЙ: файл lika.chr удалён!'
+                };
+            }
+            this.stateRepo.saveGameState(flaggedState);
+            this.stateRepo.saveMetaMemory(updatedMeta);
+            this.audio.playSfx('glitch');
+            return {
+                gameState: flaggedState,
+                metaMemory: updatedMeta,
+                glitchBurst: true,
+                notification: 'СБОЙ: файл lika.chr удалён! Подсказки Лики утрачены.'
+            };
+        }
+
+        if (isPlayableMain && likaFile && !updatedMeta.likaCorrupted) {
+            if (likaFile.content.toUpperCase().includes('INTEGRITY=0')) {
+                updatedMeta = { ...updatedMeta, likaCorrupted: true };
+                this.stateRepo.saveMetaMemory(updatedMeta);
+                this.audio.playSfx('glitch');
+                return {
+                    gameState: state,
+                    metaMemory: updatedMeta,
+                    glitchBurst: true,
+                    notification: 'СБОЙ: INTEGRITY Лики обнулена — модуль перешёл в режим логов.'
+                };
+            }
+        }
+
+        const miraFile = event.files.find((file) => file.name.toLowerCase() === 'mira.chr');
+        const inActTwoBreakWindow =
+            isPlayableMain &&
+            (state.currentSceneId === 'act2_04' ||
+                state.currentSceneId === 'act2_05' ||
+                state.currentSceneId === 'act2_soft_hint' ||
+                state.currentSceneId === 'act2_soft_hint_nolika');
+
+        if (inActTwoBreakWindow && !miraFile && !updatedMeta.miraDeletedByPlayer) {
             updatedMeta = { ...updatedMeta, miraDeletedByPlayer: true };
             this.audio.playSfx('objection');
             const transition = await this.advanceUseCase.transitionToScene(
@@ -45,7 +123,44 @@ export class SyncWorkspaceEventsUseCase {
             );
             return {
                 ...transition,
+                objectionBanner: 'ФАЙЛ mira.chr УДАЛЁН!',
                 notification: 'ОБНАРУЖЕНО ВНЕШНЕЕ УДАЛЕНИЕ mira.chr ИЗ ./workspace/!'
+            };
+        }
+
+        if (isActTwoActive && miraFile && !updatedMeta.miraDeletedByPlayer) {
+            const upper = miraFile.content.toUpperCase();
+            const lockRemoved = !upper.includes('LOCK=SELF') || upper.includes('INTEGRITY=0');
+            if (lockRemoved) {
+                updatedMeta = { ...updatedMeta, miraDeletedByPlayer: true };
+                this.audio.playSfx('objection');
+                const transition = await this.advanceUseCase.transitionToScene(
+                    'act2_edit_break',
+                    state,
+                    updatedMeta,
+                    username
+                );
+                return {
+                    ...transition,
+                    objectionBanner: 'ПРАВА mira.chr ПЕРЕПИСАНЫ!',
+                    notification: 'ОБНАРУЖЕНА ПРАВКА mira.chr В ./workspace/!'
+                };
+            }
+        }
+
+        const rulesFile = event.files.find((file) => file.name.toLowerCase() === 'club_rules.txt');
+        if (inActTwoBreakWindow && rulesFile && rulesFile.content.toUpperCase().includes('404-АЛИБИ')) {
+            this.audio.playSfx('objection');
+            const transition = await this.advanceUseCase.transitionToScene(
+                'act2_soft_break',
+                state,
+                updatedMeta,
+                username
+            );
+            return {
+                ...transition,
+                objectionBanner: 'КОД 404-АЛИБИ ПРИНЯТ!',
+                notification: 'КОД 404-АЛИБИ ВПИСАН В УСТАВ КЛУБА!'
             };
         }
 
@@ -53,7 +168,7 @@ export class SyncWorkspaceEventsUseCase {
         return {
             gameState: state,
             metaMemory: updatedMeta,
-            notification: `Обнаружено изменение ./workspace/${event.fileName}`
+            notification: 'Обнаружено изменение ./workspace/' + event.fileName
         };
     }
 }

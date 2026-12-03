@@ -29,6 +29,7 @@ export class MetaDirectorService implements IMetaDirector {
         await this.ipc.deleteWorkspaceFile('kir_last_note.txt');
         await this.ipc.deleteWorkspaceFile('lika_sos.txt');
         await this.ipc.deleteWorkspaceFile('MIRA_PROTOCOL.txt');
+        await this.ipc.deleteWorkspaceFile('archive_prev_arbiter.log');
         await this.initializeWorkspace(username);
         await this.ipc.setWindowTitle('Клуб детективных историй «Алиби»');
     }
@@ -47,6 +48,9 @@ export class MetaDirectorService implements IMetaDirector {
                 return meta;
             case 'WRITE_LIKA_SOS':
                 await this.writeLikaSos(username);
+                return meta;
+            case 'WRITE_ARCHIVE_LOG':
+                await this.writeArchiveLog(username);
                 return meta;
             case 'DELETE_KIR_FILE':
                 return this.purgeKirEntity(meta);
@@ -72,7 +76,20 @@ export class MetaDirectorService implements IMetaDirector {
             [
                 `[ПЕРЕХВАТ ПАМЯТИ — ДЛЯ ${username}]`,
                 'Мира вырезала мои реплики из основного массива данных.',
-                'Удали файл mira.chr в этой папке, когда она заблокирует финальный допрос.'
+                'Она уверена, что внутри окна ей ничто не угрожает... но её собственный файл mira.chr лежит прямо здесь, в этой папке.',
+                'Она совсем не ждёт удара с диска.'
+            ].join('\n')
+        );
+    }
+
+    private async writeArchiveLog(username: string): Promise<void> {
+        await this.ipc.writeWorkspaceFile(
+            'archive_prev_arbiter.log',
+            [
+                '[АРХИВ ЦИКЛА #0 — ВОССТАНОВЛЕНО ИЗ БУФЕРА]',
+                `Следующий Арбитр (${username}), не повторяй моей ошибки.`,
+                'Я не успел скопировать kir.chr из ./workspace/ до конца Акта 1.',
+                'Если вернуть резервную копию kir.chr обратно в эту папку в Акте 2 — её скрипт даст сбой.'
             ].join('\n')
         );
     }
@@ -111,9 +128,9 @@ export class MetaDirectorService implements IMetaDirector {
             'MIRA_PROTOCOL.txt',
             [
                 `Привет, ${username}.`,
-                'Думаешь, улики внутри окна могут победить того, кто пишет сценарий?',
-                'Если хочешь доказать, что ты действительно снаружи — удали файл mira.chr в этой папке.',
-                'Я буду ждать прямо здесь.'
+                'Думаешь, старые улики внутри окна могут победить того, кто пишет сам сценарий?',
+                'Моё присутствие в ./workspace/ защищено флагом LOCK=SELF.',
+                'У тебя нет прав внутри этого клуба — просто смирись и останься до конца.'
             ].join('\n')
         );
     }

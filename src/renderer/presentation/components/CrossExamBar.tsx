@@ -1,19 +1,39 @@
-import type { CrossExamSceneNode } from '../../domain/types/SceneTypes';
+import { useEffect, useState } from 'react';
+import type { CrossExamSceneNode, CrossExamStatement } from '../../domain/types/SceneTypes';
+import { UiIcon } from './UiIcon';
 
 interface CrossExamBarProps {
     scene: CrossExamSceneNode;
+    statements: readonly CrossExamStatement[];
     statementIndex: number;
     stability: number;
     osUsername: string;
     onPrev: () => void;
     onNext: () => void;
+    onPress: (setsFlag?: string) => void;
     onOpenEvidence: () => void;
 }
 
 export function CrossExamBar(props: CrossExamBarProps) {
-    const statement = props.scene.statements[props.statementIndex];
+    const [pressText, setPressText] = useState<string | null>(null);
+    const statement = props.statements[props.statementIndex];
+    if (!statement) {
+        return null;
+    }
     const resolvedText = statement.text.replaceAll('{USERNAME}', props.osUsername);
     const resolvedHint = statement.hint.replaceAll('{USERNAME}', props.osUsername);
+
+    useEffect(() => {
+        setPressText(null);
+    }, [props.scene.id, props.statementIndex]);
+
+    const handlePress = () => {
+        props.onPress(statement.pressSetsFlag);
+        const reply =
+            statement.pressDialogue ??
+            'Свидетель уходит от прямого ответа — попробуй проверить другие фразы.';
+        setPressText(reply.replaceAll('{USERNAME}', props.osUsername));
+    };
 
     return (
         <div
@@ -34,18 +54,43 @@ export function CrossExamBar(props: CrossExamBarProps) {
             }}
         >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <strong style={{ color: 'var(--accent)', fontSize: 15 }}>
+                <strong className="title-serif" style={{ color: 'var(--accent)', fontSize: 16 }}>
                     ПЕРЕКРЁСТНЫЙ ДОПРОС: {props.scene.title}
                 </strong>
-                <span style={{ fontSize: 13 }}>
-                    Доверие: {'●'.repeat(props.stability)}{'○'.repeat(Math.max(0, 3 - props.stability))} | Фраза{' '}
-                    {props.statementIndex + 1}/{props.scene.statements.length}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        Доверие:
+                        {[0, 1, 2].map((idx) => (
+                            <UiIcon
+                                key={idx}
+                                name={idx < props.stability ? 'seal_full' : 'seal_broken'}
+                                size={14}
+                                color={idx < props.stability ? '#ffd166' : '#8d6e7b'}
+                            />
+                        ))}
+                    </span>
+                    <span>
+                        | Фраза {props.statementIndex + 1}/{props.statements.length}
+                    </span>
+                </div>
             </div>
 
-            <div style={{ fontSize: 17, fontWeight: 500, padding: '8px 0' }}>
+            <div style={{ fontSize: 17, fontWeight: 500, padding: '6px 0' }}>
                 «{resolvedText}»
             </div>
+
+            {pressText && (
+                <div
+                    style={{
+                        background: 'rgba(255, 255, 255, 0.06)',
+                        borderLeft: '3px solid var(--accent)',
+                        padding: '6px 10px',
+                        fontSize: 13
+                    }}
+                >
+                    {pressText}
+                </div>
+            )}
 
             <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                 Подсказка: {resolvedHint}
@@ -53,11 +98,18 @@ export function CrossExamBar(props: CrossExamBarProps) {
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
                 <div style={{ display: 'flex', gap: 8 }}>
-                    <button className="btn" onClick={props.onPrev}>◀ Предыдущая</button>
-                    <button className="btn" onClick={props.onNext}>Следующая ▶</button>
+                    <button className="btn" onClick={props.onPrev}>
+                        <UiIcon name="prev" size={14} /> Предыдущая
+                    </button>
+                    <button className="btn" onClick={props.onNext}>
+                        Следующая <UiIcon name="next" size={14} />
+                    </button>
+                    <button className="btn" onClick={handlePress}>
+                        <UiIcon name="press" size={14} /> Надавить
+                    </button>
                 </div>
                 <button className="btn btn-danger" onClick={props.onOpenEvidence}>
-                    ⚡ Нашёл противоречие — Выбрать улику!
+                    <UiIcon name="bolt" size={15} color="#ffd166" /> Нашёл противоречие — Выбрать улику!
                 </button>
             </div>
         </div>

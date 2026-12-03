@@ -1,7 +1,7 @@
 import type { SceneNode } from '../../domain/types/SceneTypes';
 
 export const ACT_ONE_SCENES: readonly SceneNode[] = [
-   {
+    {
         id: 'act1_01',
         kind: 'dialogue',
         act: 1,
@@ -9,8 +9,8 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         music: 'investigation',
         glitchIntensity: 0,
         characters: [
-            { id: 'mira', emotion: 'neutral', slot: 'left', highlighted: false, corruptionLevel: 0 },
-            { id: 'kir', emotion: 'smile', slot: 'right', highlighted: true, corruptionLevel: 0 }
+            { id: 'mira', emotion: 'neutral', slot: 'left', highlighted: true, corruptionLevel: 0 },
+            { id: 'kir', emotion: 'smile', slot: 'right', highlighted: false, corruptionLevel: 0 }
         ],
         speakerId: 'mira',
         text: 'Акт 1: «Дело №1 — Комната без выхода». Осмотри кабинет и изучи все вещественные доказательства перед допросом Кира!',
@@ -26,18 +26,21 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         characters: [{ id: 'kir', emotion: 'neutral', slot: 'center', highlighted: true, corruptionLevel: 0 }],
         speakerId: 'kir',
         title: 'Дело №1: Показания Кира',
-        introText: 'Найди логическую нестыковку в алиби Кира и предъяви точную улику.',
+        introText: 'Моё алиби железное, Арбитр! Попробуй найти в нём хоть одну нестыковку и предъявить улику.',
         statements: [
             {
                 id: 'a1_s1',
                 text: 'Я ушёл из кабинета ещё в 20:50 и больше туда не возвращался.',
-                hint: 'Само по себе время ухода ещё не доказывает обман — проверь детали со следами.',
+                hint: 'Правда ли он ушёл насовсем в 20:50? Попробуй надавить или проверь следующие фразы.',
+                pressDialogue: 'Кир (проговаривается): «Ладно, в 21:00 я забегал за тетрадкой! Добавь это к протоколу, но мел всё равно принесли ещё утром!»',
+                pressSetsFlag: 'kir_pressed_time',
                 acceptedEvidenceIds: []
             },
             {
                 id: 'a1_s2',
                 text: 'Жёлтый мел на стекле часов попал туда ещё утром, так что к событиям в 21:10 это не относится!',
                 hint: 'Сверь это заявление с Журналом инвентаря: когда мел впервые появился в кабинете?',
+                pressDialogue: 'Кир (нервно усмехается): «Ну да, жёлтый мел же всегда тут валялся... Или нет? Посмотри в журнале инвентаря!»',
                 acceptedEvidenceIds: ['ev_chalk_receipt'],
                 contradictionSuccessNextId: 'act1_03'
             },
@@ -45,7 +48,17 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
                 id: 'a1_s3',
                 text: 'А окно было заперто изнутри на щеколду — снаружи никто не входил.',
                 hint: 'Защёлка действительно закрыта изнутри, противоречие не здесь.',
+                pressDialogue: 'Кир: «Я сам проверял щеколду! Но если ты хочешь поймать меня — ищи про мел, а не про окно.»',
                 acceptedEvidenceIds: []
+            },
+            {
+                id: 'a1_s4',
+                text: 'Ладно, я заходил в 21:00 за тетрадкой — но коробку жёлтого мела тогда ещё даже не приносили, и след на часах оставил не я!',
+                hint: 'Выуженная фраза! Сверь 21:00 и появление жёлтого мела с Журналом инвентаря.',
+                requiredFlag: 'kir_pressed_time',
+                pressDialogue: 'Кир (вспотел): «Ой... то есть я хотел сказать, что мел БЫЛ там ещё с утра! Не проверяй журнал!»',
+                acceptedEvidenceIds: ['ev_chalk_receipt'],
+                contradictionSuccessNextId: 'act1_03'
             }
         ],
         defaultSuccessNextId: 'act1_03',
@@ -86,7 +99,7 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         kind: 'dialogue',
         act: 1,
         background: 'interrogation',
-        music: 'investigation',
+        music: 'pursuit',
         glitchIntensity: 0.1,
         addEvidenceIds: ['ev_door_keycard'],
         characters: [{ id: 'kir', emotion: 'shocked', slot: 'center', highlighted: true, corruptionLevel: 0 }],
@@ -104,18 +117,20 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         characters: [{ id: 'kir', emotion: 'thinking', slot: 'center', highlighted: true, corruptionLevel: 0.2 }],
         speakerId: 'kir',
         title: 'Дело №1 (Часть 2): Запертая дверь',
-        introText: 'Разбери второе заявление Кира — проверь, действительно ли дверь была заперта!',
+        introText: 'Я правда не понимаю, откуда взялся этот лог... Проверь мои слова — дверь ведь точно не открывали!',
         statements: [
             {
                 id: 'a1b_s1',
                 text: 'Когда я зашёл в 21:06, окно уже было наглухо закрыто изнутри на задвижку.',
                 hint: 'Состояние окна совпадает с уликой, проблема в двери.',
+                pressDialogue: 'Кир: «Никто не влезал в окно, клянусь! Но кто-то открыл дверь снаружи... в сценарии этого не было!»',
                 acceptedEvidenceIds: []
             },
             {
                 id: 'a1b_s2',
                 text: 'А ровно в 21:08 дверь никто не мог открыть снаружи — электронный замок вообще не срабатывал!',
                 hint: 'Проверь новую улику «Лог электронного замка»!',
+                pressDialogue: 'Кир (шёпотом): «Предъяви мне этот лог. Посмотри, ЧЬЁ имя там в 21:08...»',
                 acceptedEvidenceIds: ['ev_door_keycard'],
                 contradictionSuccessNextId: 'act1_04'
             }
@@ -194,6 +209,8 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         music: 'silent',
         sfx: 'glitch',
         glitchIntensity: 0.95,
+        terminalCrashMs: 2400,
+        cgOverride: 'cg_kir_erase',
         metaDirective: 'DELETE_KIR_FILE',
         characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.5 }],
         speakerId: 'system',

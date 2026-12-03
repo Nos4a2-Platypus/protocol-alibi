@@ -8,10 +8,16 @@ import type { IWorkspaceSandbox } from '../contracts/IWorkspaceSandbox.js';
 export class IpcHandlersRegistrar {
     private readonly sandbox: IWorkspaceSandbox;
     private readonly windowController: IWindowController;
+    private readonly onSetCloseGuard: (enabled: boolean) => void;
 
-    constructor(sandbox: IWorkspaceSandbox, windowController: IWindowController) {
+    constructor(
+        sandbox: IWorkspaceSandbox,
+        windowController: IWindowController,
+        onSetCloseGuard: (enabled: boolean) => void
+    ) {
         this.sandbox = sandbox;
         this.windowController = windowController;
+        this.onSetCloseGuard = onSetCloseGuard;
     }
 
     public registerAll(getWindow: () => BrowserWindow | null): () => void {
@@ -49,5 +55,14 @@ export class IpcHandlersRegistrar {
         ipcMain.handle(IpcChannels.SHOW_SYSTEM_ALERT, (_event, alert: SystemAlertDto) =>
             this.windowController.showAlert(alert)
         );
+        ipcMain.handle(IpcChannels.SET_CLOSE_GUARD, (_event, enabled: boolean) => {
+            this.onSetCloseGuard(enabled);
+        });
+        ipcMain.handle(IpcChannels.SET_CORRUPTED_ICON, (_event, corrupted: boolean) => {
+            this.windowController.setCorruptedState(corrupted);
+        });
+        ipcMain.handle(IpcChannels.FLASH_WINDOW, () => {
+            this.windowController.flash();
+        });
     }
 }

@@ -9,7 +9,10 @@ interface ChoiceOverlayProps {
 
 export function ChoiceOverlay({ choices, flags, osUsername, onSelect }: ChoiceOverlayProps) {
     const visibleChoices = choices.filter(
-        (choice) => !choice.requiredFlag || flags.includes(choice.requiredFlag)
+        (choice) =>
+            (!choice.requiredFlag || flags.includes(choice.requiredFlag)) &&
+            (!choice.requiredFlags || choice.requiredFlags.every((flag) => flags.includes(flag))) &&
+            (!choice.forbiddenFlag || !flags.includes(choice.forbiddenFlag))
     );
 
     return (
@@ -30,7 +33,7 @@ export function ChoiceOverlay({ choices, flags, osUsername, onSelect }: ChoiceOv
             {visibleChoices.map((choice) => (
                 <button
                     key={choice.id}
-                    className={`btn ${choice.isMetaTampered ? 'btn-danger glitch-active' : ''}`}
+                    className={'btn ' + (choice.isMetaTampered ? 'btn-danger glitch-active' : '')}
                     style={{ minWidth: 460, padding: '13px 22px', fontSize: 15 }}
                     onClick={() => onSelect(choice.id)}
                 >
