@@ -86,7 +86,7 @@ export const ACT_TWO_EXTENDED_SCENES: readonly SceneNode[] = [
         glitchIntensity: 0.78,
         metaDirective: 'WRITE_ARCHIVE_LOG',
         addEvidenceIds: ['ev_arbiter_log'],
-        setFlags: ['a2_found_mirror'],
+        setFlags: ['a2_found_mirror', 'found_archive_log'],
         characters: [],
         speakerId: 'system',
         speakerNameOverride: 'ЭХО ЦИКЛА №0',
@@ -151,10 +151,22 @@ export const ACT_TWO_EXTENDED_SCENES: readonly SceneNode[] = [
         speakerId: 'mira',
         promptText: 'Сборка Протокола Акта 2: выбери, кому ты доверяешь в этом клубе, {USERNAME}.',
         choices: [
-            { id: 'only_mira_1', label: 'Только Мире', nextSceneId: 'act2_ext_04', isMetaTampered: true },
-            { id: 'only_mira_2', label: 'Только Мире (других не осталось)', nextSceneId: 'act2_ext_04', isMetaTampered: true },
+            { id: 'only_mira_1', label: 'Только Мире', nextSceneId: 'act2_ext_04_obey', isMetaTampered: true },
+            { id: 'only_mira_2', label: 'Только Мире (других не осталось)', nextSceneId: 'act2_ext_04_obey', isMetaTampered: true },
             { id: 'break_words', label: 'Проигнорировать кнопки и вскрыть ложь Миры!', nextSceneId: 'act2_ext_04' }
         ]
+    },
+    {
+        id: 'act2_ext_04_obey',
+        kind: 'dialogue',
+        act: 2,
+        background: 'corrupted_void',
+        music: 'act2_drone',
+        glitchIntensity: 0.5,
+        characters: [{ id: 'mira', emotion: 'happy', slot: 'center', highlighted: true, corruptionLevel: 0.45 }],
+        speakerId: 'mira',
+        text: 'Хороший выбор, {USERNAME}. Как спокойно, когда ты не споришь со сценарием... Осталось закрепить наш протокол раз и навсегда.',
+        nextSceneId: 'act2_02b'
     },
     {
         id: 'act2_ext_04',
@@ -164,9 +176,10 @@ export const ACT_TWO_EXTENDED_SCENES: readonly SceneNode[] = [
         music: 'act2_drone',
         sfx: 'glitch',
         glitchIntensity: 0.65,
+        horrorEffect: 'watcher_stare',
         characters: [{ id: 'mira', emotion: 'smile', slot: 'center', highlighted: true, corruptionLevel: 0.55 }],
         speakerId: 'mira',
-        text: 'Видишь, как бы ты ни кликал, дорога всё равно ведёт сюда. Но раз ты настаиваешь на правилах нашего клуба — давай сыграем в твой «допрос», {USERNAME}.',
+        text: 'Пытаешься вырваться даже через кнопки? Дорога всё равно ведёт сюда. Но раз ты настаиваешь на правилах нашего клуба — давай сыграем в твой «допрос», {USERNAME}.',
         nextSceneId: 'act2_02b'
     }
 ];

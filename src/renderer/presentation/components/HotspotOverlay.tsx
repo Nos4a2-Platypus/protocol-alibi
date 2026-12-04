@@ -71,7 +71,7 @@ export function HotspotOverlay({ hotspots, proceedChoice, flags, onSelect }: Hot
                         pointerEvents: 'auto',
                         position: 'absolute',
                         right: 48,
-                        bottom: 102,
+                        bottom: 118,
                         padding: '11px 22px',
                         fontSize: 15,
                         boxShadow: '0 8px 28px rgba(0, 0, 0, 0.72)'

@@ -14,6 +14,8 @@ export interface IIpcBridge {
     setCloseGuard(enabled: boolean): Promise<void>;
     setCorruptedWindowState(corrupted: boolean): Promise<void>;
     flashWindow(): Promise<void>;
+    showNativeToast(title: string, body: string): Promise<void>;
     onCloseIntercepted(listener: () => void): () => void;
+    onMinimizeIntercepted(listener: () => void): () => void;
     onWorkspaceChanged(listener: (event: WorkspaceWatchEvent) => void): () => void;
 }

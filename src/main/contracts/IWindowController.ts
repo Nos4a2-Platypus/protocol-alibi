@@ -6,4 +6,5 @@ export interface IWindowController {
     showAlert(alert: SystemAlertDto): Promise<void>;
     setCorruptedState(corrupted: boolean): void;
     flash(): void;
+    showNativeToast(title: string, body: string): void;
 }

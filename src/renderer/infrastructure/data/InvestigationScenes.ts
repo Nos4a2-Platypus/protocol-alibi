@@ -46,7 +46,7 @@ export const INVESTIGATION_SCENES: readonly SceneNode[] = [
         proceedChoice: {
             id: 'finish_pro_inv',
             label: 'Начать разминку с Ликой ▶',
-            nextSceneId: 'pro_03'
+            nextSceneId: 'pro_02b'
         }
     },
     {
@@ -101,7 +101,21 @@ export const INVESTIGATION_SCENES: readonly SceneNode[] = [
         promptText: 'Сборка Протокола дня (шаг 1/2): выбери главную тему завтрашнего расследования.',
         choices: [
             { id: 'word_alibi', label: 'Тема: «Алиби» (нравится Мире)', nextSceneId: 'poem_act1_2', setFlags: ['topic_alibi'] },
-            { id: 'word_logic', label: 'Тема: «Противоречие» (нравится Лике)', nextSceneId: 'poem_act1_2', setFlags: ['topic_logic'] },
+            {
+                id: 'word_logic',
+                label: 'Тема: «Противоречие» (нравится Лике)',
+                nextSceneId: 'poem_act1_2',
+                forbiddenFlag: 'lika_deleted_flag',
+                setFlags: ['topic_logic']
+            },
+            {
+                id: 'word_logic_broken',
+                label: 'Тема: «Пр0т1в0речие» (нр████тся [ОШИБКА: LIKA.CHR])',
+                nextSceneId: 'poem_act1_2',
+                requiredFlag: 'lika_deleted_flag',
+                isMetaTampered: true,
+                setFlags: ['topic_logic']
+            },
             { id: 'word_shadow', label: 'Тема: «Свидетель» (нравится Киру)', nextSceneId: 'poem_act1_2', setFlags: ['topic_shadow'] }
         ]
     },
@@ -150,7 +164,17 @@ export const INVESTIGATION_SCENES: readonly SceneNode[] = [
             { id: 'kir', emotion: 'smile', slot: 'right', highlighted: false, corruptionLevel: 0 }
         ],
         speakerId: 'mira',
-        text: 'Отлично, {USERNAME}! Протокол записан. Выйдите на минутку в коридор, пока я подготовлю кабинет для Акта 1!',
+        text: '«Алиби» — мой любимый выбор, {USERNAME}! Протокол записан. Выйдите на минутку в коридор, пока я подготовлю кабинет для Акта 1!',
+        metaOverrides: [
+            {
+                requiredFlag: 'topic_logic',
+                text: 'Тема «Противоречие»? Строго, как любит Лика! Протокол записан — выйдите на минутку в коридор, пока я подготовлю кабинет для Акта 1.'
+            },
+            {
+                requiredFlag: 'topic_shadow',
+                text: 'Выбрал тему «Свидетель»? Кир точно оценит, {USERNAME}! Выйдите на минутку в коридор, пока я подготовлю кабинет для Акта 1.'
+            }
+        ],
         nextSceneId: 'hallway_01'
     },
     {
@@ -188,9 +212,9 @@ export const INVESTIGATION_SCENES: readonly SceneNode[] = [
                 id: 'a1_chalk',
                 label: 'Коробка жёлтого мела',
                 xPct: 33,
-                yPct: 70,
+                yPct: 74,
                 widthPct: 11,
-                heightPct: 11,
+                heightPct: 12,
                 nextSceneId: 'inv_a1_chalk',
                 inspectedFlag: 'a1_found_chalk'
             },
@@ -246,7 +270,7 @@ export const INVESTIGATION_SCENES: readonly SceneNode[] = [
         kind: 'dialogue',
         act: 1,
         background: 'archive_room',
-        music: 'investigation',
+        music: 'hallway_twilight',
         glitchIntensity: 0,
         addEvidenceIds: ['ev_chalk_receipt'],
         setFlags: ['a1_found_chalk'],

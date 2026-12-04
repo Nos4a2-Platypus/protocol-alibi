@@ -1,4 +1,4 @@
-import { dialog, nativeImage, type BrowserWindow, type NativeImage } from 'electron';
+import { Notification, dialog, nativeImage, type BrowserWindow, type NativeImage } from 'electron';
 import type { IWindowController } from '../contracts/IWindowController.js';
 import type { SystemAlertDto } from '../../shared/dto/SystemAlertDto.js';
 
@@ -31,19 +31,19 @@ function createClubClockIcon(corrupted: boolean): NativeImage {
             const isCenter = dist < 2.2;
 
             if (isCrack) {
-                buf[idx] = 255;
+                buf[idx] = 90;
                 buf[idx + 1] = 20;
-                buf[idx + 2] = 90;
+                buf[idx + 2] = 255;
                 buf[idx + 3] = 255;
             } else if (isRing || isHandA || isHandB || isCenter) {
-                buf[idx] = ringR;
+                buf[idx] = ringB;
                 buf[idx + 1] = ringG;
-                buf[idx + 2] = ringB;
+                buf[idx + 2] = ringR;
                 buf[idx + 3] = 255;
             } else {
-                buf[idx] = bgR;
+                buf[idx] = bgB;
                 buf[idx + 1] = bgG;
-                buf[idx + 2] = bgB;
+                buf[idx + 2] = bgR;
                 buf[idx + 3] = 255;
             }
         }
@@ -67,9 +67,9 @@ function createAlertOverlayIcon(): NativeImage {
                 continue;
             }
             const isBang = Math.abs(dx) < 1.1 && ((y >= 3 && y <= 8) || (y >= 10 && y <= 12));
-            buf[idx] = isBang ? 255 : 220;
+            buf[idx] = isBang ? 255 : 65;
             buf[idx + 1] = isBang ? 255 : 10;
-            buf[idx + 2] = isBang ? 255 : 65;
+            buf[idx + 2] = isBang ? 255 : 220;
             buf[idx + 3] = 255;
         }
     }
@@ -156,6 +156,16 @@ export class WindowControllerService implements IWindowController {
         const win = this.getWindow();
         if (win && !win.isDestroyed()) {
             win.flashFrame(true);
+        }
+    }
+
+    public showNativeToast(title: string, body: string): void {
+        try {
+            if (Notification.isSupported()) {
+                new Notification({ title, body }).show();
+            }
+        } catch {
+            // Ignore OS notification restrictions
         }
     }
 

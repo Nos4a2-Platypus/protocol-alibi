@@ -21,11 +21,20 @@ const bridge: IIpcBridge = {
     setCorruptedWindowState: (corrupted: boolean) =>
         ipcRenderer.invoke(IpcChannels.SET_CORRUPTED_ICON, corrupted),
     flashWindow: () => ipcRenderer.invoke(IpcChannels.FLASH_WINDOW),
+    showNativeToast: (title: string, body: string) =>
+        ipcRenderer.invoke(IpcChannels.SHOW_NATIVE_TOAST, title, body),
     onCloseIntercepted: (listener: () => void) => {
         const wrapped = () => listener();
         ipcRenderer.on(IpcChannels.CLOSE_INTERCEPTED, wrapped);
         return () => {
             ipcRenderer.removeListener(IpcChannels.CLOSE_INTERCEPTED, wrapped);
+        };
+    },
+    onMinimizeIntercepted: (listener: () => void) => {
+        const wrapped = () => listener();
+        ipcRenderer.on(IpcChannels.MINIMIZE_INTERCEPTED, wrapped);
+        return () => {
+            ipcRenderer.removeListener(IpcChannels.MINIMIZE_INTERCEPTED, wrapped);
         };
     },
     onWorkspaceChanged: (listener: (event: WorkspaceWatchEvent) => void) => {

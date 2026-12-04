@@ -10,15 +10,20 @@ export type BackgroundId =
 
 export type MusicTrackId =
     | 'silent'
+    | 'menu_calm'
     | 'cozy_club'
+    | 'hallway_twilight'
     | 'investigation'
     | 'pursuit'
     | 'unease'
     | 'act2_drone'
+    | 'confession'
     | 'music_box'
     | 'distorted_menu';
 
 export type SfxId = 'type' | 'select' | 'press' | 'objection' | 'penalty' | 'glitch' | 'file_write' | 'page';
+
+export type HorrorEffectType = 'eyes_flash' | 'watcher_stare';
 
 export type MetaDirectiveType =
     | 'NONE'
@@ -46,6 +51,7 @@ export interface BaseSceneNode {
     glitchIntensity: number;
     terminalCrashMs?: number;
     cgOverride?: string;
+    horrorEffect?: HorrorEffectType;
     redirectIfFlag?: { flag: string; targetSceneId: string };
     characters: readonly CharacterStageState[];
     speakerId: CharacterId;

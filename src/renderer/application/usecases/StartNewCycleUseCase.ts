@@ -33,7 +33,7 @@ export class StartNewCycleUseCase {
     }
 
     public async execute(username: string, resetMeta: boolean): Promise<StartCycleResult> {
-        let meta = resetMeta ? this.stateRepo.resetMetaMemory() : this.stateRepo.loadMetaMemory();
+        let meta = resetMeta ? this.stateRepo.resetMetaMemory(true) : this.stateRepo.loadMetaMemory();
         const initialSceneId = this.scenes.getInitialSceneId(meta);
         const startingFreshPrologue = resetMeta || initialSceneId === 'pro_01';
 
@@ -41,12 +41,13 @@ export class StartNewCycleUseCase {
             await this.metaDirector.resetWorkspace(username);
             meta = {
                 ...meta,
-                cycleCount: resetMeta ? 0 : meta.cycleCount + 1,
+                cycleCount: resetMeta ? meta.cycleCount : meta.cycleCount + 1,
                 kirDeleted: false,
                 miraDeletedByPlayer: false,
                 kirSavedByPlayer: false,
                 likaDeleted: false,
-                likaCorrupted: false
+                likaCorrupted: false,
+                cycleCompleted: false
             };
             if (
                 !resetMeta &&
@@ -97,6 +98,17 @@ export class StartNewCycleUseCase {
             }
         }
         return { gameState, metaMemory: meta };
+    }
+
+    public async wipeAllProgress(username: string): Promise<IMetaMemoryState> {
+        const freshMeta = this.stateRepo.resetMetaMemory(false);
+        await this.metaDirector.resetWorkspace(username);
+        this.audio.setDistortion(0);
+        this.audio.setRainAmbience(false);
+        this.audio.setHeartbeat(false);
+        this.audio.playTrack('menu_calm');
+        await this.ipc.setWindowTitle('Клуб детективных историй «Алиби»');
+        return freshMeta;
     }
 
     public async startBonusEpisode(): Promise<StartCycleResult> {

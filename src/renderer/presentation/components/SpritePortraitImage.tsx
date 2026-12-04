@@ -10,6 +10,18 @@ interface SpritePortraitImageProps {
 
 const failedSpriteUrls = new Set<string>();
 
+const EMOTION_FALLBACKS: Record<CharacterEmotion, readonly CharacterEmotion[]> = {
+    neutral: ['neutral', 'smile', 'happy', 'thinking'],
+    happy: ['happy', 'smile', 'neutral'],
+    smile: ['smile', 'happy', 'neutral'],
+    thinking: ['thinking', 'neutral', 'smile', 'sad'],
+    shocked: ['shocked', 'glitched', 'broken'],
+    sad: ['sad', 'broken', 'thinking'],
+    possessive: ['possessive', 'smile', 'glitched'],
+    glitched: ['glitched', 'broken', 'shocked'],
+    broken: ['broken', 'glitched', 'sad', 'shocked']
+};
+
 function loadImage(url: string): Promise<boolean> {
     if (failedSpriteUrls.has(url)) {
         return Promise.resolve(false);
@@ -47,10 +59,13 @@ export function useExternalSpriteSrc(
     useEffect(() => {
         let cancelled = false;
         const resolve = async () => {
-            const emotionUrl = './sprites/' + id + '_' + emotion + '.png';
-            if (await loadImage(emotionUrl)) {
-                if (!cancelled) setSrc(emotionUrl);
-                return;
+            const candidates = EMOTION_FALLBACKS[emotion] ?? [emotion];
+            for (const candidate of candidates) {
+                const emotionUrl = './sprites/' + id + '_' + candidate + '.png';
+                if (await loadImage(emotionUrl)) {
+                    if (!cancelled) setSrc(emotionUrl);
+                    return;
+                }
             }
             const baseUrl = './sprites/' + id + '.png';
             if (await loadImage(baseUrl)) {

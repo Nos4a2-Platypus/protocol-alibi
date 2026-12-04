@@ -8,7 +8,7 @@ function renderBackHair(profile: CharacterVisualProfile, gradId: string) {
         return (
             <path
                 d="M90 120 C76 200, 62 320, 74 445 Q130 455 190 448 Q250 455 306 445 C318 320, 304 200, 290 120 C272 48, 108 48, 90 120 Z"
-                fill={`url(#${gradId})`}
+                fill={'url(#' + gradId + ')'}
             />
         );
     }
@@ -16,14 +16,14 @@ function renderBackHair(profile: CharacterVisualProfile, gradId: string) {
         return (
             <path
                 d="M104 118 C92 182, 92 246, 126 266 L254 266 C286 244, 288 182, 276 118 C262 50, 118 50, 104 118 Z"
-                fill={`url(#${gradId})`}
+                fill={'url(#' + gradId + ')'}
             />
         );
     }
     return (
         <path
             d="M108 118 C104 54, 276 54, 272 118 L286 164 L264 196 L116 196 L94 164 Z"
-            fill={`url(#${gradId})`}
+            fill={'url(#' + gradId + ')'}
         />
     );
 }
@@ -78,21 +78,21 @@ function renderFrontHair(profile: CharacterVisualProfile, gradId: string) {
         <g>
             {profile.hairStyle === 'long_wavy' && (
                 <>
-                    <path d="M116 106 C106 180, 100 250, 118 328 C128 260, 130 180, 132 126 Z" fill={`url(#${gradId})`} />
-                    <path d="M264 106 C274 180, 280 250, 262 328 C252 260, 250 180, 248 126 Z" fill={`url(#${gradId})`} />
-                    <path d="M116 114 C128 54, 252 54, 264 114 C244 92, 224 100, 214 130 C204 96, 186 96, 178 134 C166 96, 148 98, 136 128 C128 106, 122 106, 116 114 Z" fill={`url(#${gradId})`} />
+                    <path d="M116 106 C106 180, 100 250, 118 328 C128 260, 130 180, 132 126 Z" fill={'url(#' + gradId + ')'} />
+                    <path d="M264 106 C274 180, 280 250, 262 328 C252 260, 250 180, 248 126 Z" fill={'url(#' + gradId + ')'} />
+                    <path d="M116 114 C128 54, 252 54, 264 114 C244 92, 224 100, 214 130 C204 96, 186 96, 178 134 C166 96, 148 98, 136 128 C128 106, 122 106, 116 114 Z" fill={'url(#' + gradId + ')'} />
                 </>
             )}
             {profile.hairStyle === 'asym_bob' && (
                 <path
                     d="M114 116 C126 52, 256 54, 266 116 C248 88, 220 96, 198 136 C188 102, 166 104, 150 132 C136 106, 122 108, 114 116 Z"
-                    fill={`url(#${gradId})`}
+                    fill={'url(#' + gradId + ')'}
                 />
             )}
             {profile.hairStyle === 'messy_sidepart' && (
                 <path
                     d="M114 122 C118 52, 262 50, 266 120 L256 104 L234 134 L224 100 L196 138 L184 98 L154 136 L142 102 L114 122 Z"
-                    fill={`url(#${gradId})`}
+                    fill={'url(#' + gradId + ')'}
                 />
             )}
             <path d="M148 84 Q190 70 232 84" stroke="rgba(255,255,255,0.26)" strokeWidth="5" fill="none" strokeLinecap="round" />
@@ -127,8 +127,8 @@ function renderEyesAndBrows(
 
     return (
         <g>
-            <path d={`M140 ${122 - browOffset} Q158 ${116 - browOffset} 174 ${122 + browOffset}`} stroke={profile.hairDark} strokeWidth="3" fill="none" strokeLinecap="round" />
-            <path d={`M206 ${122 + browOffset} Q222 ${116 - browOffset} 240 ${122 - browOffset}`} stroke={profile.hairDark} strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d={'M140 ' + (122 - browOffset) + ' Q158 ' + (116 - browOffset) + ' 174 ' + (122 + browOffset)} stroke={profile.hairDark} strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d={'M206 ' + (122 + browOffset) + ' Q222 ' + (116 - browOffset) + ' 240 ' + (122 - browOffset)} stroke={profile.hairDark} strokeWidth="3" fill="none" strokeLinecap="round" />
             {isClosed && (
                 <g stroke="#2a1c26" strokeWidth="3.8" fill="none" strokeLinecap="round">
                     <path d="M142 146 Q158 132 174 146" />
@@ -153,12 +153,12 @@ function renderEyesAndBrows(
                                 cy={146 + gazeOffset.y}
                                 rx="10.5"
                                 ry={eyeHeight - 1.2}
-                                fill={emotion === 'possessive' ? '#ef233c' : `url(#${irisGradId})`}
+                                fill={emotion === 'possessive' ? '#ef233c' : 'url(#' + irisGradId + ')'}
                             />
                             <circle cx={cx + gazeOffset.x} cy={146.5 + gazeOffset.y} r={5 * pupilScale} fill="#120916" />
                             <circle cx={cx - 4.2 + gazeOffset.x * 0.5} cy={141 + gazeOffset.y * 0.5} r="3.4" fill="#ffffff" />
                             <circle cx={cx + 3.6 + gazeOffset.x * 0.5} cy={151 + gazeOffset.y * 0.5} r="1.7" fill="#ffffff" opacity="0.88" />
-                            <path d={`M${cx - 18} 139 Q${cx} 129 ${cx + 18} 139`} stroke="#1a101d" strokeWidth="3.8" fill="none" strokeLinecap="round" />
+                            <path d={'M' + (cx - 18) + ' 139 Q' + cx + ' 129 ' + (cx + 18) + ' 139'} stroke="#1a101d" strokeWidth="3.8" fill="none" strokeLinecap="round" />
                         </g>
                     ))}
                 </g>
@@ -194,8 +194,8 @@ function renderMouth(emotion: CharacterEmotion) {
 }
 
 function slotTransform(slot: CharacterSlot): string {
-    if (slot === 'left') return 'translateX(-320px)';
-    if (slot === 'right') return 'translateX(320px)';
+    if (slot === 'left') return 'translateX(calc(var(--slot-offset, 320px) * -1))';
+    if (slot === 'right') return 'translateX(var(--slot-offset, 320px))';
     return 'translateX(0px)';
 }
 
@@ -221,8 +221,8 @@ export function CharacterPortrait({ character }: { character: CharacterStageStat
     }, [shouldTrackCursor]);
 
     const profile = CHARACTER_VISUALS[character.id];
-    const hairGradId = `hair_${character.id}`;
-    const irisGradId = `iris_${character.id}`;
+    const hairGradId = 'hair_' + character.id;
+    const irisGradId = 'iris_' + character.id;
     const shiftX = character.corruptionLevel > 0.45 ? 3 : 0;
 
     const animClass =
@@ -236,7 +236,12 @@ export function CharacterPortrait({ character }: { character: CharacterStageStat
         position: 'absolute' as const,
         bottom: -14,
         transformOrigin: 'bottom center',
-        transform: `${slotTransform(character.slot)} translateY(${character.highlighted ? 0 : 8}px) ${character.highlighted ? 'scale(1.02)' : 'scale(0.94)'}`,
+        transform:
+            slotTransform(character.slot) +
+            ' translateY(' +
+            (character.highlighted ? 0 : 8) +
+            'px) ' +
+            (character.highlighted ? 'scale(1.02)' : 'scale(0.94)'),
         filter: character.highlighted ? 'brightness(1)' : 'brightness(0.68)',
         transition: 'transform 0.25s ease, filter 0.25s ease',
         pointerEvents: 'none' as const
@@ -260,7 +265,7 @@ export function CharacterPortrait({ character }: { character: CharacterStageStat
     return (
         <div style={wrapperStyle}>
             <div className={animClass}>
-                <svg width="380" height="460" viewBox="0 0 380 460" style={{ transform: `translateX(${shiftX}px)` }}>
+                <svg width="380" height="460" viewBox="0 0 380 460" style={{ transform: 'translateX(' + shiftX + 'px)' }}>
                     <defs>
                         <linearGradient id={hairGradId} x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stopColor={profile.hairLight} />

@@ -38,11 +38,20 @@ export class LocalStorageStateRepository implements IGameStateRepository {
         window.localStorage.setItem(META_KEY, JSON.stringify(meta));
     }
 
-    public resetMetaMemory(): IMetaMemoryState {
+    public resetMetaMemory(preserveCollection = false): IMetaMemoryState {
+        const prev = this.loadMetaMemory();
         const fresh = this.defaultMeta();
+        const next: IMetaMemoryState = preserveCollection
+            ? {
+                  ...fresh,
+                  cycleCount: prev.cycleCount,
+                  unlockedEndings: prev.unlockedEndings,
+                  unlockedAchievements: prev.unlockedAchievements
+              }
+            : fresh;
         this.clearGameState();
-        this.saveMetaMemory(fresh);
-        return fresh;
+        this.saveMetaMemory(next);
+        return next;
     }
 
     private defaultMeta(): IMetaMemoryState {
@@ -54,6 +63,7 @@ export class LocalStorageStateRepository implements IGameStateRepository {
             kirSavedByPlayer: false,
             likaDeleted: false,
             likaCorrupted: false,
+            cycleCompleted: false,
             playerInspectedWorkspace: false,
             unlockedEndings: [],
             unlockedAchievements: []

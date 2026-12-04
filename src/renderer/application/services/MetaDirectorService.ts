@@ -30,6 +30,7 @@ export class MetaDirectorService implements IMetaDirector {
         await this.ipc.deleteWorkspaceFile('lika_sos.txt');
         await this.ipc.deleteWorkspaceFile('MIRA_PROTOCOL.txt');
         await this.ipc.deleteWorkspaceFile('archive_prev_arbiter.log');
+        await this.ipc.deleteWorkspaceFile('kir_bookmark.txt');
         await this.initializeWorkspace(username);
         await this.ipc.setWindowTitle('Клуб детективных историй «Алиби»');
     }
@@ -108,6 +109,13 @@ export class MetaDirectorService implements IMetaDirector {
 
     private async purgeKirEntity(meta: IMetaMemoryState): Promise<IMetaMemoryState> {
         await this.ipc.shakeWindow(14);
+        const files = await this.ipc.listWorkspaceFiles();
+        if (!files.some((f) => f.name.toLowerCase() === 'mira.chr')) {
+            await this.ipc.writeWorkspaceFile(
+                'mira.chr',
+                'ENTITY=MIRA\nROLE=PRESIDENT\nINTEGRITY=1.0\nLOCK=SELF'
+            );
+        }
         await this.ipc.deleteWorkspaceFile('kir.chr');
         await this.ipc.showSystemAlert({
             title: 'Критическое исключение ядра',
@@ -124,6 +132,10 @@ export class MetaDirectorService implements IMetaDirector {
 
     private async writeMiraProtocol(username: string): Promise<void> {
         await this.ipc.shakeWindow(8);
+        void this.ipc.showNativeToast(
+            'MIRA_DAEMON',
+            username + ', я записала MIRA_PROTOCOL.txt. Я всё равно вижу твой рабочий стол.'
+        );
         await this.ipc.writeWorkspaceFile(
             'MIRA_PROTOCOL.txt',
             [

@@ -96,9 +96,22 @@ export class RendererIpcBridgeAdapter implements IIpcBridge {
             : Promise.resolve();
     }
 
+    public showNativeToast(title: string, body: string): Promise<void> {
+        return window.electronBridge
+            ? window.electronBridge.showNativeToast(title, body)
+            : Promise.resolve();
+    }
+
     public onCloseIntercepted(listener: () => void): () => void {
         if (window.electronBridge) {
             return window.electronBridge.onCloseIntercepted(listener);
+        }
+        return () => undefined;
+    }
+
+    public onMinimizeIntercepted(listener: () => void): () => void {
+        if (window.electronBridge) {
+            return window.electronBridge.onMinimizeIntercepted(listener);
         }
         return () => undefined;
     }

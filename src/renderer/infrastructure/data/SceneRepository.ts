@@ -28,7 +28,7 @@ export class SceneRepository implements ISceneRepository {
     }
 
     public getInitialSceneId(meta: IMetaMemoryState): string {
-        if (meta.kirDeleted && !meta.miraDeletedByPlayer) {
+        if (meta.kirDeleted && !meta.miraDeletedByPlayer && !meta.cycleCompleted) {
             return 'act2_01';
         }
         return 'pro_01';

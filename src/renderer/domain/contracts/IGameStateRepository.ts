@@ -12,6 +12,6 @@ export interface IGameStateRepository {
     loadMetaMemory(): IMetaMemoryState;
     /** Persists cross-cycle meta-memory state. */
     saveMetaMemory(meta: IMetaMemoryState): void;
-    /** Resets meta-memory back to pristine Act 0 state. */
-    resetMetaMemory(): IMetaMemoryState;
+    /** Resets meta-memory back to pristine Act 0 state (optionally preserving unlocked collection). */
+    resetMetaMemory(preserveCollection?: boolean): IMetaMemoryState;
 }

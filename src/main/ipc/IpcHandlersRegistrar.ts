@@ -64,5 +64,8 @@ export class IpcHandlersRegistrar {
         ipcMain.handle(IpcChannels.FLASH_WINDOW, () => {
             this.windowController.flash();
         });
+        ipcMain.handle(IpcChannels.SHOW_NATIVE_TOAST, (_event, title: string, body: string) => {
+            this.windowController.showNativeToast(title, body);
+        });
     }
 }

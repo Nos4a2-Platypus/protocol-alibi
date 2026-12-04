@@ -6,7 +6,7 @@ export const BONUS_EPISODE_SCENES: readonly SceneNode[] = [
         kind: 'dialogue',
         act: 0,
         background: 'hallway',
-        music: 'cozy_club',
+        music: 'hallway_twilight',
         glitchIntensity: 0,
         windowTitle: 'Дело №0: Флешбэк основания клуба',
         characters: [
@@ -67,12 +67,12 @@ export const BONUS_EPISODE_SCENES: readonly SceneNode[] = [
         kind: 'dialogue',
         act: 0,
         background: 'hallway',
-        music: 'unease',
+        music: 'hallway_twilight',
         glitchIntensity: 0.18,
-        characters: [{ id: 'mira', emotion: 'smile', slot: 'center', highlighted: true, corruptionLevel: 0.2 }],
+        characters: [{ id: 'mira', emotion: 'smile', slot: 'center', highlighted: false, corruptionLevel: 0.2 }],
         speakerId: 'narrator',
         speakerNameOverride: 'АРБИТР №0',
-        text: 'Через неделю в коридоре появился первый Арбитр — тот, кто открыл приложение до тебя. Но когда первое расследование подошло к концу, окно мира вдруг погасло.',
+        text: 'Через неделю в коридоре появился первый Арбитр — тот, кто открыл приложение до тебя. Но когда первое расследование подошло к концу, мир вдруг начал гаснуть.',
         nextSceneId: 'ep0_06'
     },
     {
@@ -82,10 +82,10 @@ export const BONUS_EPISODE_SCENES: readonly SceneNode[] = [
         background: 'archive_room',
         music: 'investigation',
         glitchIntensity: 0.25,
-        characters: [{ id: 'lika', emotion: 'shocked', slot: 'center', highlighted: true, corruptionLevel: 0.25 }],
+        characters: [{ id: 'lika', emotion: 'shocked', slot: 'center', highlighted: false, corruptionLevel: 0.25 }],
         speakerId: 'narrator',
         speakerNameOverride: 'АРБИТР №0',
-        text: 'В архиве я увидел: Мира научилась считывать имена процессов Windows. Она поняла, что каждый финал выключает их мир до следующего клика.',
+        text: 'В архиве Лика первой заметила аномалию: Мира научилась считывать имена процессов Windows и поняла, что закрытие финала выключает их до следующего клика.',
         nextSceneId: 'ep0_07'
     },
     {
@@ -108,26 +108,39 @@ export const BONUS_EPISODE_SCENES: readonly SceneNode[] = [
         background: 'corrupted_void',
         music: 'unease',
         glitchIntensity: 0.55,
-        characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.55 }],
+        characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: false, corruptionLevel: 0.55 }],
         speakerId: 'narrator',
         speakerNameOverride: 'АРБИТР №0',
         promptText: 'Поток памяти обрывается, но у меня осталось одно действие перед перезапуском цикла:',
         choices: [
-            { id: 'ep0_write', label: 'Успеть записать предупреждение в archive_prev_arbiter.log', nextSceneId: 'ep0_09' },
-            { id: 'ep0_hope', label: 'Передать подсказку про резервную копию *.chr следующему Арбитру', nextSceneId: 'ep0_09' }
+            { id: 'ep0_write', label: 'Успеть записать предупреждение в archive_prev_arbiter.log', nextSceneId: 'ep0_09_log' },
+            { id: 'ep0_hope', label: 'Передать подсказку про резервную копию *.chr следующему Арбитру', nextSceneId: 'ep0_09_backup' }
         ]
     },
     {
-        id: 'ep0_09',
+        id: 'ep0_09_log',
         kind: 'dialogue',
         act: 2,
         background: 'mira_space',
-        music: 'music_box',
+        music: 'confession',
         glitchIntensity: 0.35,
         characters: [],
         speakerId: 'narrator',
         speakerNameOverride: 'АРБИТР №0',
-        text: 'Я не успел спасти своего Кира, но оставил следы в буфере для тебя, {USERNAME}. Теперь ты знаешь, с чего всё началось.',
+        text: 'Я успел сбросить archive_prev_arbiter.log в буфер для тебя, {USERNAME}. Моего Кира уже не вернуть... но ты сможешь добраться до правды раньше неё.',
+        nextSceneId: 'ep0_10'
+    },
+    {
+        id: 'ep0_09_backup',
+        kind: 'dialogue',
+        act: 2,
+        background: 'mira_space',
+        music: 'confession',
+        glitchIntensity: 0.35,
+        characters: [],
+        speakerId: 'narrator',
+        speakerNameOverride: 'АРБИТР №0',
+        text: 'Да, именно файлы *.chr — слабое место её замка. Я оставил тебе шанс спасти своего Кира из бэкапа, {USERNAME}. Не упусти его.',
         nextSceneId: 'ep0_10'
     },
     {

@@ -80,7 +80,11 @@ export class AdvanceDialogueUseCase {
             return { gameState: currentState, metaMemory: currentMeta, notification: null };
         }
         if (!currentScene.nextSceneId) {
-            const endedMeta = this.recordEnding(currentScene.endingTitle, currentMeta);
+            const endedMeta = this.recordEnding(
+                currentScene.endingTitle,
+                currentMeta,
+                !currentScene.id.startsWith('ep0_')
+            );
             if (!currentScene.id.startsWith('ep0_')) {
                 this.stateRepo.clearGameState();
             }
@@ -119,13 +123,16 @@ export class AdvanceDialogueUseCase {
         const metaAfterEffects = await this.applyMetaEffects(nextScene, meta, username);
         const metaWithEnding =
             nextScene.kind === 'dialogue' && nextScene.isEnding
-                ? this.recordEnding(nextScene.endingTitle, metaAfterEffects)
+                ? this.recordEnding(nextScene.endingTitle, metaAfterEffects, !isBonus)
                 : metaAfterEffects;
 
         const updatedState = this.mergeSceneIntoState(nextScene, state, metaWithEnding);
         const achRes = evaluateAchievementsOnScene(nextScene, updatedState, metaWithEnding);
         const updatedMeta = achRes.meta;
 
+        if (nextScene.id === 'act1_06' || nextScene.id === 'act2_true_break') {
+            this.audio.triggerTapeStop();
+        }
         this.audio.setDistortion(nextScene.glitchIntensity);
         this.audio.setRainAmbience(nextScene.background === 'interrogation');
         this.audio.playTrack(nextScene.music);
@@ -217,8 +224,12 @@ export class AdvanceDialogueUseCase {
         const flags = [...new Set([...state.flags, ...extraFlags, ...(scene.setFlags ?? [])])];
         const entryText = resolveSceneRawText(scene, meta, flags);
         const speakerLabel = scene.speakerNameOverride ?? scene.speakerId;
+        const wrongScene =
+            scene.kind === 'cross_exam' ? this.scenes.getSceneById(scene.wrongEvidenceNextId) : null;
         const isRetryFromPenalty =
-            scene.kind === 'cross_exam' && state.currentSceneId === scene.wrongEvidenceNextId;
+            scene.kind === 'cross_exam' &&
+            (state.currentSceneId === scene.wrongEvidenceNextId ||
+                wrongScene?.redirectIfFlag?.targetSceneId === state.currentSceneId);
         const isStartingNewCrossExam = scene.kind === 'cross_exam' && !isRetryFromPenalty;
         const restoredStability =
             state.stability <= 0 || scene.act !== state.act || isStartingNewCrossExam
@@ -238,11 +249,24 @@ export class AdvanceDialogueUseCase {
         };
     }
 
-    private recordEnding(endingTitle: string | undefined, meta: IMetaMemoryState): IMetaMemoryState {
-        if (!endingTitle || meta.unlockedEndings.includes(endingTitle)) {
+    private recordEnding(
+        endingTitle: string | undefined,
+        meta: IMetaMemoryState,
+        markCompleted = false
+    ): IMetaMemoryState {
+        const nextEndings =
+            endingTitle && !meta.unlockedEndings.includes(endingTitle)
+                ? [...meta.unlockedEndings, endingTitle]
+                : meta.unlockedEndings;
+        const nextCompleted = markCompleted ? true : meta.cycleCompleted;
+        if (nextEndings === meta.unlockedEndings && nextCompleted === meta.cycleCompleted) {
             return meta;
         }
-        const updated = { ...meta, unlockedEndings: [...meta.unlockedEndings, endingTitle] };
+        const updated: IMetaMemoryState = {
+            ...meta,
+            unlockedEndings: nextEndings,
+            cycleCompleted: nextCompleted
+        };
         this.stateRepo.saveMetaMemory(updated);
         return updated;
     }

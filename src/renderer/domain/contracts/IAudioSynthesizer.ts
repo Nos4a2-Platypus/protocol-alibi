@@ -1,10 +1,11 @@
-import type { CharacterId } from '../types/CharacterTypes';
+import type { CharacterId, CharacterSlot } from '../types/CharacterTypes';
 import type { MusicTrackId, SfxId } from '../types/SceneTypes';
 
 export interface IAudioSynthesizer {
     unlock(): void;
     playTrack(track: MusicTrackId): void;
-    playSfx(sfx: SfxId, speakerId?: CharacterId): void;
+    playSfx(sfx: SfxId, speakerId?: CharacterId, slot?: CharacterSlot): void;
+    triggerTapeStop(): void;
     setMuted(muted: boolean): void;
     isMuted(): boolean;
     setVolume(volume: number): void;

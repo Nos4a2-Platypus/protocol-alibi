@@ -44,6 +44,22 @@ export const PROLOGUE_SCENES: readonly SceneNode[] = [
         nextSceneId: 'inv_pro_hub'
     },
     {
+        id: 'pro_02b',
+        kind: 'dialogue',
+        act: 0,
+        background: 'club_warm',
+        music: 'cozy_club',
+        glitchIntensity: 0,
+        characters: [
+            { id: 'lika', emotion: 'neutral', slot: 'left', highlighted: false, corruptionLevel: 0 },
+            { id: 'mira', emotion: 'happy', slot: 'center', highlighted: true, corruptionLevel: 0 },
+            { id: 'kir', emotion: 'smile', slot: 'right', highlighted: false, corruptionLevel: 0 }
+        ],
+        speakerId: 'mira',
+        text: 'Отлично, комната осмотрена! Кир, не подсказывай Арбитру заранее — Лика уже подготовила для него разминочную загадку.',
+        nextSceneId: 'pro_03'
+    },
+    {
         id: 'pro_lika_deleted_shock',
         kind: 'dialogue',
         act: 0,
@@ -90,14 +106,14 @@ export const PROLOGUE_SCENES: readonly SceneNode[] = [
             {
                 id: 'pro_s1',
                 text: 'Я пришла в кабинет ровно в 16:00 и сразу села перечитывать сценарий.',
-                hint: 'Время прихода здесь ничему не противоречит.',
+                hint: 'Пока ничего подозрительного — пролистай дальше.',
                 pressDialogue: 'Лика: «У меня всё расписано по минутам! В 16:00 я ещё даже чайник не включала, честное слово.»',
                 acceptedEvidenceIds: []
             },
             {
                 id: 'pro_s2',
                 text: 'Ключ от шкафа с чаем лежал у меня, поэтому никто не открывал шкаф до 16:30!',
-                hint: 'Посмотри на стол Лики — что уже успело произойти с её чаем к 16:15?',
+                hint: 'Если шкаф не открывали до 16:30, сверь это со временем из заметки о её столе.',
                 pressDialogue: 'Лика (смущённо): «Ну ладно, я забыла свою кружку на столе... но ведь заварка всё равно хранилась в запертом шкафу!»',
                 acceptedEvidenceIds: ['ev_tea_cup'],
                 contradictionSuccessNextId: 'pro_05'
@@ -105,8 +121,8 @@ export const PROLOGUE_SCENES: readonly SceneNode[] = [
             {
                 id: 'pro_s3',
                 text: 'И только в 16:35 я впервые достала заварку на всех.',
-                hint: 'Это следствие предыдущей фразы — ищи ошибку чуть раньше.',
-                pressDialogue: 'Лика: «Если я ошиблась во второй фразе, то и эта рухнет следом. Проверь мою кружку!»',
+                hint: 'Противоречие кроется на шаг раньше — проверь таймлайн заварки.',
+                pressDialogue: 'Лика: «Если я ошиблась во второй фразе, то и эта рухнет следом.»',
                 acceptedEvidenceIds: []
             }
         ],
@@ -139,7 +155,7 @@ export const PROLOGUE_SCENES: readonly SceneNode[] = [
         glitchIntensity: 0,
         characters: [{ id: 'lika', emotion: 'thinking', slot: 'center', highlighted: true, corruptionLevel: 0 }],
         speakerId: 'lika',
-        text: 'Мимо, Арбитр! Обрати внимание на то, во сколько остыла кружка и когда я якобы открыла шкаф с заваркой. Попробуй ещё раз!',
+        text: 'Мимо, Арбитр! Обрати внимание на время на моей кружке и когда я якобы открыла шкаф с заваркой. Попробуй ещё раз!',
         nextSceneId: 'pro_04'
     },
     {
@@ -190,7 +206,7 @@ export const PROLOGUE_SCENES: readonly SceneNode[] = [
         kind: 'dialogue',
         act: 0,
         background: 'archive_room',
-        music: 'cozy_club',
+        music: 'hallway_twilight',
         glitchIntensity: 0,
         characters: [{ id: 'lika', emotion: 'smile', slot: 'center', highlighted: true, corruptionLevel: 0 }],
         speakerId: 'lika',
@@ -220,7 +236,7 @@ export const PROLOGUE_SCENES: readonly SceneNode[] = [
         kind: 'dialogue',
         act: 0,
         background: 'hallway',
-        music: 'cozy_club',
+        music: 'hallway_twilight',
         glitchIntensity: 0.03,
         characters: [{ id: 'kir', emotion: 'thinking', slot: 'center', highlighted: true, corruptionLevel: 0 }],
         speakerId: 'kir',
@@ -236,7 +252,7 @@ export const PROLOGUE_SCENES: readonly SceneNode[] = [
         glitchIntensity: 0.08,
         characters: [{ id: 'kir', emotion: 'smile', slot: 'center', highlighted: true, corruptionLevel: 0 }],
         speakerId: 'kir',
-        text: 'Ладно, солнце уже садится, а я просто накручиваю себя перед ролью. Пойдём обратно в кабинет — Мира там закрыла шторы и включила лампу для «Дела №1»!',
+        text: 'Ладно, солнце уже садится, а я просто накручиваю себя перед ролью. Пойдём обратно в кабинет — Мира там приглушила свет, закрыла ставни и включила синюю лампу для «Дела №1»!',
         nextSceneId: 'act1_01'
     }
 ];

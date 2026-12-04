@@ -79,11 +79,14 @@ export class PresentEvidenceUseCase {
             };
         }
 
+        const isRiggedMetaExam = scene.id === 'act2_05';
         const nextStability = Math.max(0, state.stability - 1);
         const penalizedState: IGameState = {
             ...state,
             stability: nextStability,
-            mistakesCount: (state.mistakesCount ?? 0) + 1
+            mistakesCount: isRiggedMetaExam
+                ? state.mistakesCount ?? 0
+                : (state.mistakesCount ?? 0) + 1
         };
         const targetFailScene =
             nextStability <= 0

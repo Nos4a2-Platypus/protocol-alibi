@@ -5,11 +5,14 @@ import { IpcHandlersRegistrar } from './ipc/IpcHandlersRegistrar.js';
 import { WindowControllerService } from './services/WindowControllerService.js';
 import { WorkspaceSandboxService } from './services/WorkspaceSandboxService.js';
 
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
 let mainWindow: BrowserWindow | null = null;
 let stopWatcher: (() => void) | null = null;
 let windowControllerRef: WindowControllerService | null = null;
 let closeGuardEnabled = false;
 let closeInterceptedOnce = false;
+let minimizeInterceptedOnce = false;
 
 function resolveHostDirectory(): string {
     const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
@@ -36,6 +39,19 @@ async function createApplicationWindow(): Promise<void> {
             contextIsolation: true,
             nodeIntegration: false,
             sandbox: false
+        }
+    });
+
+    mainWindow.on('minimize', () => {
+        if (closeGuardEnabled && !minimizeInterceptedOnce && mainWindow && !mainWindow.isDestroyed()) {
+            minimizeInterceptedOnce = true;
+            setTimeout(() => {
+                if (mainWindow && !mainWindow.isDestroyed()) {
+                    mainWindow.restore();
+                    mainWindow.focus();
+                    mainWindow.webContents.send(IpcChannels.MINIMIZE_INTERCEPTED);
+                }
+            }, 260);
         }
     });
 
@@ -78,6 +94,7 @@ async function bootstrap(): Promise<void> {
         closeGuardEnabled = enabled;
         if (!enabled) {
             closeInterceptedOnce = false;
+            minimizeInterceptedOnce = false;
         }
     });
     stopWatcher = registrar.registerAll(() => mainWindow);

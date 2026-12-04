@@ -12,6 +12,14 @@ export function EndingReportModal({ summary, osUsername, onClose }: EndingReport
         return null;
     }
 
+    const intervened =
+        summary.flags.includes('workspace_intervened') ||
+        summary.flags.includes('lika_deleted_flag') ||
+        summary.meta.miraDeletedByPlayer ||
+        Boolean(summary.meta.kirSavedByPlayer) ||
+        Boolean(summary.meta.likaDeleted) ||
+        Boolean(summary.meta.likaCorrupted);
+
     const checks = [
         {
             label: 'Выужена скрытая реплика Кира давлением (21:00)',
@@ -19,7 +27,7 @@ export function EndingReportModal({ summary, osUsername, onClose }: EndingReport
         },
         {
             label: 'Обнаружен архив Цикла №0 (archive_prev_arbiter.log)',
-            done: summary.flags.includes('a2_found_mirror') || summary.flags.includes('favored_lika')
+            done: summary.flags.includes('found_archive_log') || summary.flags.includes('a2_found_mirror')
         },
         {
             label: 'Идеальный допрос без ошибок',
@@ -27,10 +35,7 @@ export function EndingReportModal({ summary, osUsername, onClose }: EndingReport
         },
         {
             label: 'Прямое вмешательство в ./workspace/',
-            done:
-                summary.meta.miraDeletedByPlayer ||
-                Boolean(summary.meta.kirSavedByPlayer) ||
-                Boolean(summary.meta.likaDeleted)
+            done: intervened
         }
     ];
 

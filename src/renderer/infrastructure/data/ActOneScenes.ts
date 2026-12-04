@@ -31,7 +31,7 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
             {
                 id: 'a1_s1',
                 text: 'Я ушёл из кабинета ещё в 20:50 и больше туда не возвращался.',
-                hint: 'Правда ли он ушёл насовсем в 20:50? Попробуй надавить или проверь следующие фразы.',
+                hint: 'Правда ли он не возвращался? Попробуй уточнить или проверь детали дальше.',
                 pressDialogue: 'Кир (проговаривается): «Ладно, в 21:00 я забегал за тетрадкой! Добавь это к протоколу, но мел всё равно принесли ещё утром!»',
                 pressSetsFlag: 'kir_pressed_time',
                 acceptedEvidenceIds: []
@@ -39,24 +39,24 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
             {
                 id: 'a1_s2',
                 text: 'Жёлтый мел на стекле часов попал туда ещё утром, так что к событиям в 21:10 это не относится!',
-                hint: 'Сверь это заявление с Журналом инвентаря: когда мел впервые появился в кабинете?',
-                pressDialogue: 'Кир (нервно усмехается): «Ну да, жёлтый мел же всегда тут валялся... Или нет? Посмотри в журнале инвентаря!»',
+                hint: 'Жёлтый мел на часах и слова об утре... Что в кабинете может проверить время появления реквизита?',
+                pressDialogue: 'Кир (нервно усмехается): «Ну да, жёлтый мел же всегда тут валялся... Или нет?»',
                 acceptedEvidenceIds: ['ev_chalk_receipt'],
                 contradictionSuccessNextId: 'act1_03'
             },
             {
                 id: 'a1_s3',
                 text: 'А окно было заперто изнутри на щеколду — снаружи никто не входил.',
-                hint: 'Защёлка действительно закрыта изнутри, противоречие не здесь.',
-                pressDialogue: 'Кир: «Я сам проверял щеколду! Но если ты хочешь поймать меня — ищи про мел, а не про окно.»',
+                hint: 'С окном всё сходится с осмотром комнаты.',
+                pressDialogue: 'Кир: «Я сам проверял щеколду! Проблема точно не в окне.»',
                 acceptedEvidenceIds: []
             },
             {
                 id: 'a1_s4',
                 text: 'Ладно, я заходил в 21:00 за тетрадкой — но коробку жёлтого мела тогда ещё даже не приносили, и след на часах оставил не я!',
-                hint: 'Выуженная фраза! Сверь 21:00 и появление жёлтого мела с Журналом инвентаря.',
+                hint: 'Он назвал точное время — 21:00. Проверь архивные данные по мелу.',
                 requiredFlag: 'kir_pressed_time',
-                pressDialogue: 'Кир (вспотел): «Ой... то есть я хотел сказать, что мел БЫЛ там ещё с утра! Не проверяй журнал!»',
+                pressDialogue: 'Кир (вспотел): «Ой... то есть я хотел сказать, что мел БЫЛ там ещё с утра!»',
                 acceptedEvidenceIds: ['ev_chalk_receipt'],
                 contradictionSuccessNextId: 'act1_03'
             }
@@ -91,7 +91,7 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         glitchIntensity: 0.08,
         characters: [{ id: 'kir', emotion: 'thinking', slot: 'center', highlighted: true, corruptionLevel: 0 }],
         speakerId: 'kir',
-        text: 'Хм, эта улика не ломает моё алиби. Перечитай описание часов со следом жёлтого мела и сверь с Журналом инвентаря!',
+        text: 'Хм, эта улика не ломает моё алиби. Пересмотри бумаги про время появления жёлтого мела.',
         nextSceneId: 'act1_02'
     },
     {
@@ -104,7 +104,22 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         addEvidenceIds: ['ev_door_keycard'],
         characters: [{ id: 'kir', emotion: 'shocked', slot: 'center', highlighted: true, corruptionLevel: 0 }],
         speakerId: 'kir',
-        text: 'Поймал! Я действительно возвращался в 21:06... Но подожди! На столе лежит вторая улика — «Лог электронного замка», откуда она здесь?!',
+        text: 'Поймал! Я действительно возвращался в 21:06... Но подожди! На столе лежит ещё одна распечатка — «Лог электронного замка», откуда она здесь?!',
+        nextSceneId: 'act1_03_tension'
+    },
+    {
+        id: 'act1_03_tension',
+        kind: 'dialogue',
+        act: 1,
+        background: 'interrogation',
+        music: 'unease',
+        glitchIntensity: 0.15,
+        characters: [
+            { id: 'mira', emotion: 'neutral', slot: 'left', highlighted: true, corruptionLevel: 0.1 },
+            { id: 'kir', emotion: 'thinking', slot: 'right', highlighted: false, corruptionLevel: 0 }
+        ],
+        speakerId: 'mira',
+        text: 'Продолжай показания, Кир. Если кто-то открывал дверь снаружи — Арбитр должен это проверить.',
         nextSceneId: 'act1_03b'
     },
     {
@@ -122,15 +137,15 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
             {
                 id: 'a1b_s1',
                 text: 'Когда я зашёл в 21:06, окно уже было наглухо закрыто изнутри на задвижку.',
-                hint: 'Состояние окна совпадает с уликой, проблема в двери.',
-                pressDialogue: 'Кир: «Никто не влезал в окно, клянусь! Но кто-то открыл дверь снаружи... в сценарии этого не было!»',
+                hint: 'Состояние окна совпадает с осмотром.',
+                pressDialogue: 'Кир: «Никто не влезал в окно, клянусь! Но что-то не так именно с дверью...»',
                 acceptedEvidenceIds: []
             },
             {
                 id: 'a1b_s2',
                 text: 'А ровно в 21:08 дверь никто не мог открыть снаружи — электронный замок вообще не срабатывал!',
-                hint: 'Проверь новую улику «Лог электронного замка»!',
-                pressDialogue: 'Кир (шёпотом): «Предъяви мне этот лог. Посмотри, ЧЬЁ имя там в 21:08...»',
+                hint: 'Дверь не открывалась? Вспомни, что только что появилось на столе.',
+                pressDialogue: 'Кир (шёпотом): «Предъяви мне эту свежую распечатку со стола... Посмотри, ЧЬЁ имя там!»',
                 acceptedEvidenceIds: ['ev_door_keycard'],
                 contradictionSuccessNextId: 'act1_04'
             }
@@ -148,7 +163,7 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         glitchIntensity: 0.25,
         characters: [{ id: 'kir', emotion: 'thinking', slot: 'center', highlighted: true, corruptionLevel: 0.2 }],
         speakerId: 'kir',
-        text: 'Нет... посмотри на фразу про 21:08 и предъяви свежий «Лог электронного замка»!',
+        text: 'Нет... проверь моё утверждение про электронный замок в 21:08!',
         nextSceneId: 'act1_03b'
     },
     {
@@ -175,6 +190,7 @@ export const ACT_ONE_SCENES: readonly SceneNode[] = [
         music: 'unease',
         sfx: 'glitch',
         glitchIntensity: 0.38,
+        horrorEffect: 'eyes_flash',
         characters: [
             { id: 'kir', emotion: 'glitched', slot: 'center', highlighted: true, corruptionLevel: 0.45 },
             { id: 'mira', emotion: 'possessive', slot: 'right', highlighted: false, corruptionLevel: 0.25 }

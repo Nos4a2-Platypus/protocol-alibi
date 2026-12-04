@@ -12,5 +12,7 @@ export const IpcChannels = {
     SET_CORRUPTED_ICON: 'alibi:set-corrupted-icon',
     FLASH_WINDOW: 'alibi:flash-window',
     CLOSE_INTERCEPTED: 'alibi:close-intercepted',
+    MINIMIZE_INTERCEPTED: 'alibi:minimize-intercepted',
+    SHOW_NATIVE_TOAST: 'alibi:show-native-toast',
     WORKSPACE_CHANGED: 'alibi:workspace-changed'
 } as const;

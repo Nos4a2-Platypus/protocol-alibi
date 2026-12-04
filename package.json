@@ -2,6 +2,8 @@
   "name": "protocol-alibi-vn",
   "version": "1.0.0",
   "description": "Protocol: Alibi - Psychological Meta-Horror Visual Novel",
+  "author": "vinni",
+  "license": "MIT",
   "main": "dist-main/main/main.js",
   "scripts": {
     "typecheck:main": "tsc -p tsconfig.main.json --noEmit",

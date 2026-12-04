@@ -1,20 +1,24 @@
 import type { IAudioSynthesizer } from '../../domain/contracts/IAudioSynthesizer';
-import type { CharacterId } from '../../domain/types/CharacterTypes';
+import type { CharacterId, CharacterSlot } from '../../domain/types/CharacterTypes';
 import type { MusicTrackId, SfxId } from '../../domain/types/SceneTypes';
 
 const TRACK_NOTES: Record<Exclude<MusicTrackId, 'silent'>, readonly number[]> = {
-    cozy_club: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46],
-    investigation: [220.0, 261.63, 293.66, 311.13, 220.0, 261.63, 329.63, 246.94],
-    pursuit: [293.66, 349.23, 440.0, 349.23, 523.25, 440.0, 392.0, 440.0],
-    unease: [440.0, 466.16, 0, 311.13, 293.66, 0, 415.3, 207.65],
-    act2_drone: [73.42, 77.78, 0, 103.83, 0, 69.3, 519.1, 0],
-    music_box: [659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 523.25, 0],
-    distorted_menu: [523.25, 493.88, 0, 369.99, 311.13, 0, 277.18, 261.63]
+    menu_calm: [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 349.23],
+    cozy_club: [293.66, 369.99, 440.0, 369.99, 329.63, 392.0, 440.0, 392.0],
+    hallway_twilight: [246.94, 293.66, 369.99, 329.63, 220.0, 293.66, 329.63, 0],
+    investigation: [196.0, 233.08, 261.63, 293.66, 196.0, 233.08, 311.13, 246.94],
+    pursuit: [220.0, 261.63, 329.63, 261.63, 392.0, 329.63, 293.66, 329.63],
+    unease: [293.66, 311.13, 0, 220.0, 207.65, 0, 277.18, 164.81],
+    act2_drone: [73.42, 77.78, 0, 103.83, 0, 69.3, 329.63, 0],
+    confession: [329.63, 392.0, 493.88, 392.0, 293.66, 349.23, 440.0, 0],
+    music_box: [440.0, 523.25, 659.25, 523.25, 440.0, 392.0, 349.23, 0],
+    distorted_menu: [329.63, 311.13, 0, 246.94, 207.65, 0, 185.0, 174.61]
 };
 
 export class WebAudioSynthesizer implements IAudioSynthesizer {
     private ctx: AudioContext | null = null;
     private masterGain: GainNode | null = null;
+    private musicFilter: BiquadFilterNode | null = null;
     private delayNode: DelayNode | null = null;
     private delayFeedback: GainNode | null = null;
     private droneGain: GainNode | null = null;
@@ -31,22 +35,29 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
     private muted = false;
     private volume = 0.8;
     private distortionLevel = 0;
+    private duckUntilMs = 0;
 
     public unlock(): void {
         if (!this.ctx) {
             const AudioCtx = window.AudioContext;
             this.ctx = new AudioCtx();
             this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = this.muted ? 0 : 0.35 * this.volume;
+            this.masterGain.gain.value = this.muted ? 0 : 0.34 * this.volume;
             this.masterGain.connect(this.ctx.destination);
 
+            this.musicFilter = this.ctx.createBiquadFilter();
+            this.musicFilter.type = 'lowpass';
+            this.musicFilter.frequency.value = 1850;
+            this.musicFilter.Q.value = 0.65;
+            this.musicFilter.connect(this.masterGain);
+
             this.delayNode = this.ctx.createDelay(1.0);
-            this.delayNode.delayTime.value = 0.28;
+            this.delayNode.delayTime.value = 0.32;
             this.delayFeedback = this.ctx.createGain();
-            this.delayFeedback.gain.value = 0.28;
+            this.delayFeedback.gain.value = 0.24;
             this.delayNode.connect(this.delayFeedback);
             this.delayFeedback.connect(this.delayNode);
-            this.delayNode.connect(this.masterGain);
+            this.delayNode.connect(this.musicFilter);
 
             this.updateDroneState();
             this.updateRainState();
@@ -57,6 +68,7 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
     }
 
     public playTrack(track: MusicTrackId): void {
+        this.unlock();
         if (this.currentTrack === track && this.timerId !== null) {
             return;
         }
@@ -72,44 +84,53 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
         }
         const tempoMs =
             track === 'pursuit'
-                ? 165
+                ? 185
                 : track === 'investigation'
-                ? 280
+                ? 300
                 : track === 'cozy_club'
-                ? 410
-                : track === 'music_box'
+                ? 440
+                : track === 'menu_calm'
+                ? 490
+                : track === 'hallway_twilight'
                 ? 540
+                : track === 'confession'
+                ? 620
+                : track === 'music_box'
+                ? 560
                 : track === 'unease'
-                ? 580
+                ? 600
                 : 760;
         this.timerId = window.setInterval(() => this.tickTrack(), tempoMs);
     }
 
-    public playSfx(sfx: SfxId, speakerId?: CharacterId): void {
+    public playSfx(sfx: SfxId, speakerId?: CharacterId, slot?: CharacterSlot): void {
         if (this.muted || !this.ctx || !this.masterGain) {
             return;
         }
+        const pan = slot === 'left' ? -0.55 : slot === 'right' ? 0.55 : 0;
         if (sfx === 'type') {
-            this.playVoiceBlip(speakerId);
+            this.playVoiceBlip(speakerId, pan);
         } else if (sfx === 'select') {
-            this.triggerTone(587.33, 0.09, 'sine', 0.16);
+            this.triggerSfxTone(523.25, 0.08, 'sine', 0.12, 0, undefined, pan);
         } else if (sfx === 'press') {
-            this.triggerTone(392.0, 0.08, 'triangle', 0.17, 0, 523.25);
+            this.triggerSfxTone(370.0, 0.08, 'triangle', 0.15, 0, 523.25, pan);
         } else if (sfx === 'page') {
-            this.triggerNoiseBurst(0.06, 0.12, 1400);
+            this.triggerNoiseBurst(0.05, 0.09, 1300);
         } else if (sfx === 'objection') {
-            this.triggerTone(115, 0.14, 'triangle', 0.26, 0, 42);
-            this.triggerNoiseBurst(0.08, 0.22, 950);
-            this.triggerTone(523.25, 0.24, 'sawtooth', 0.2);
-            this.triggerTone(783.99, 0.3, 'square', 0.15);
+            this.duckUntilMs = performance.now() + 550;
+            this.triggerSfxTone(110, 0.15, 'triangle', 0.28, 0, 38);
+            this.triggerNoiseBurst(0.09, 0.22, 950);
+            this.triggerSfxTone(440.0, 0.24, 'triangle', 0.18);
+            this.triggerSfxTone(659.25, 0.28, 'sine', 0.16);
+            this.triggerSfxTone(880.0, 0.3, 'triangle', 0.12);
         } else if (sfx === 'penalty') {
-            this.triggerTone(146.83, 0.34, 'sawtooth', 0.24, -40, 110);
+            this.triggerSfxTone(146.83, 0.32, 'triangle', 0.2, -30, 110);
         } else if (sfx === 'glitch') {
-            this.triggerNoiseBurst(0.18, 0.26, 1400);
-            this.triggerTone(78, 0.2, 'sawtooth', 0.24, 0, 52);
+            this.triggerNoiseBurst(0.16, 0.2, 1250);
+            this.triggerSfxTone(78, 0.18, 'sawtooth', 0.16, 0, 52);
         } else if (sfx === 'file_write') {
-            this.triggerTone(440, 0.12, 'sine', 0.14);
-            this.triggerTone(660, 0.14, 'sine', 0.1);
+            this.triggerSfxTone(440, 0.11, 'sine', 0.12);
+            this.triggerSfxTone(587.33, 0.13, 'sine', 0.09);
         }
     }
 
@@ -142,6 +163,25 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
         }
     }
 
+    public triggerTapeStop(): void {
+        if (!this.ctx || !this.musicFilter) {
+            return;
+        }
+        const now = this.ctx.currentTime;
+        this.duckUntilMs = performance.now() + 720;
+        this.musicFilter.frequency.cancelScheduledValues(now);
+        this.musicFilter.frequency.setValueAtTime(Math.max(120, this.musicFilter.frequency.value), now);
+        this.musicFilter.frequency.exponentialRampToValueAtTime(110, now + 0.58);
+        if (this.droneGain) {
+            this.droneGain.gain.setTargetAtTime(0, now, 0.14);
+        }
+        window.setTimeout(() => {
+            if (this.ctx && this.musicFilter) {
+                this.musicFilter.frequency.setValueAtTime(1850, this.ctx.currentTime);
+            }
+        }, 740);
+    }
+
     public setRainAmbience(enabled: boolean): void {
         this.rainEnabled = enabled;
         this.updateRainState();
@@ -166,17 +206,17 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
         if (this.muted || !this.ctx || !this.masterGain) {
             return;
         }
-        this.triggerTone(58, 0.12, 'sine', 0.24, 0, 36);
+        this.triggerSfxTone(58, 0.12, 'sine', 0.22, 0, 36);
         window.setTimeout(() => {
             if (this.heartbeatEnabled && !this.muted) {
-                this.triggerTone(52, 0.15, 'sine', 0.18, 0, 32);
+                this.triggerSfxTone(52, 0.15, 'sine', 0.16, 0, 32);
             }
         }, 160);
     }
 
     private applyMasterGain(): void {
         if (this.masterGain && this.ctx) {
-            const target = this.muted ? 0 : 0.35 * this.volume;
+            const target = this.muted ? 0 : 0.34 * this.volume;
             this.masterGain.gain.setValueAtTime(target, this.ctx.currentTime);
         }
     }
@@ -193,7 +233,7 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
             for (let i = 0; i < sampleCount; i += 1) {
                 const white = Math.random() * 2 - 1;
                 lastOut = (lastOut + 0.06 * white) / 1.06;
-                data[i] = Math.max(-1, Math.min(1, lastOut * 3.4));
+                data[i] = Math.max(-1, Math.min(1, lastOut * 3.2));
             }
             const source = this.ctx.createBufferSource();
             source.buffer = buffer;
@@ -201,12 +241,12 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
 
             const bandpass = this.ctx.createBiquadFilter();
             bandpass.type = 'bandpass';
-            bandpass.frequency.value = 1050;
+            bandpass.frequency.value = 1000;
             bandpass.Q.value = 0.55;
 
             const lowpass = this.ctx.createBiquadFilter();
             lowpass.type = 'lowpass';
-            lowpass.frequency.value = 1850;
+            lowpass.frequency.value = 1750;
 
             const gain = this.ctx.createGain();
             gain.gain.value = 0;
@@ -220,21 +260,21 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
             this.rainSource = source;
             this.rainGain = gain;
         }
-        const target = this.rainEnabled ? 0.02 : 0;
+        const target = this.rainEnabled ? 0.018 : 0;
         this.rainGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.45);
     }
 
-    private playVoiceBlip(speakerId?: CharacterId): void {
+    private playVoiceBlip(speakerId?: CharacterId, pan = 0): void {
         if (speakerId === 'mira') {
-            this.triggerTone(690 + Math.random() * 85, 0.032, 'sine', 0.065);
+            this.triggerSfxTone(640 + Math.random() * 75, 0.032, 'sine', 0.055, 0, undefined, pan);
         } else if (speakerId === 'lika') {
-            this.triggerTone(930 + Math.random() * 95, 0.025, 'triangle', 0.052);
+            this.triggerSfxTone(860 + Math.random() * 80, 0.025, 'triangle', 0.045, 0, undefined, pan);
         } else if (speakerId === 'kir') {
-            this.triggerTone(470 + Math.random() * 75, 0.032, 'triangle', 0.065);
+            this.triggerSfxTone(440 + Math.random() * 70, 0.032, 'triangle', 0.055, 0, undefined, pan);
         } else if (speakerId === 'system') {
-            this.triggerTone(280 + Math.random() * 440, 0.028, 'square', 0.045);
+            this.triggerSfxTone(260 + Math.random() * 340, 0.028, 'triangle', 0.042, 0, undefined, pan);
         } else {
-            this.triggerTone(780 + Math.random() * 110, 0.028, 'triangle', 0.05);
+            this.triggerSfxTone(700 + Math.random() * 90, 0.028, 'sine', 0.045, 0, undefined, pan);
         }
     }
 
@@ -252,25 +292,31 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
             this.droneGain.connect(this.masterGain);
             this.droneOscA = this.ctx.createOscillator();
             this.droneOscB = this.ctx.createOscillator();
-            this.droneOscA.type = 'sawtooth';
+            this.droneOscA.type = 'triangle';
             this.droneOscB.type = 'sine';
             this.droneOscA.frequency.value = 55;
             this.droneOscB.frequency.value = 56.9;
             const filter = this.ctx.createBiquadFilter();
             filter.type = 'lowpass';
-            filter.frequency.value = 175;
+            filter.frequency.value = 160;
             this.droneOscA.connect(filter);
             this.droneOscB.connect(filter);
             filter.connect(this.droneGain);
             this.droneOscA.start();
             this.droneOscB.start();
         }
-        const target = needsDrone ? (this.currentTrack === 'act2_drone' ? 0.22 : 0.12) : 0;
+        const target = needsDrone ? (this.currentTrack === 'act2_drone' ? 0.2 : 0.1) : 0;
         this.droneGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.25);
     }
 
     private tickTrack(): void {
-        if (this.muted || !this.ctx || !this.masterGain || this.currentTrack === 'silent') {
+        if (
+            this.muted ||
+            !this.ctx ||
+            !this.musicFilter ||
+            this.currentTrack === 'silent' ||
+            performance.now() < this.duckUntilMs
+        ) {
             return;
         }
         const pattern = TRACK_NOTES[this.currentTrack];
@@ -279,29 +325,41 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
         this.stepIndex += 1;
 
         if (this.currentTrack === 'investigation') {
-            this.triggerNoiseBurst(0.018, 0.035, step % 2 === 0 ? 3100 : 2500);
+            this.triggerNoiseBurst(0.015, 0.028, step % 2 === 0 ? 2900 : 2300);
         }
 
         if (freq <= 0) {
-            if (this.currentTrack === 'act2_drone' && Math.random() < 0.35) {
-                this.triggerNoiseBurst(0.05, 0.06, 1400);
+            if (this.currentTrack === 'act2_drone' && Math.random() < 0.3) {
+                this.triggerNoiseBurst(0.045, 0.045, 1100);
             }
             return;
         }
 
-        const reactiveDetune = (Math.random() - 0.5) * this.distortionLevel * 90;
+        const reactiveDetune = (Math.random() - 0.5) * this.distortionLevel * 85;
 
         if (this.currentTrack === 'pursuit') {
-            this.triggerTone(freq, 0.14, 'square', 0.08, reactiveDetune);
+            this.triggerMusicTone(freq, 0.16, 'triangle', 0.11, reactiveDetune, undefined, false);
             if (step % 2 === 0) {
-                this.triggerTone(freq * 0.25, 0.15, 'sawtooth', 0.1);
+                this.triggerMusicTone(freq * 0.5, 0.18, 'sine', 0.12, 0, undefined, false);
             }
             return;
         }
 
-        if (this.currentTrack === 'music_box') {
-            const sag = step % 8 === 6 ? freq * 0.91 : freq;
-            this.triggerTone(freq, 0.55, 'sine', 0.11, reactiveDetune, sag, true);
+        if (this.currentTrack === 'confession' || this.currentTrack === 'music_box') {
+            const sag =
+                this.currentTrack === 'music_box' && step % 8 === 6 ? freq * 0.92 : freq;
+            this.triggerMusicTone(freq, 0.68, 'sine', 0.11, reactiveDetune, sag, true);
+            if (step % 4 === 0) {
+                this.triggerMusicTone(freq * 0.5, 0.85, 'sine', 0.08, 0, undefined, true);
+            }
+            return;
+        }
+
+        if (this.currentTrack === 'menu_calm' || this.currentTrack === 'hallway_twilight') {
+            this.triggerMusicTone(freq, 0.52, 'sine', 0.1, reactiveDetune, undefined, true);
+            if (step % 2 === 0) {
+                this.triggerMusicTone(freq * 0.5, 0.6, 'sine', 0.07, 0, undefined, false);
+            }
             return;
         }
 
@@ -310,22 +368,22 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
             this.currentTrack === 'act2_drone' ||
             this.currentTrack === 'distorted_menu';
         if (creepy) {
-            const bendTarget = step % 4 === 3 ? freq * 0.86 : freq;
-            const detune = (Math.random() - 0.5) * 55 + reactiveDetune;
-            this.triggerTone(freq, 0.65, freq > 350 ? 'sine' : 'triangle', 0.1, detune, bendTarget);
+            const bendTarget = step % 4 === 3 ? freq * 0.88 : freq;
+            const detune = (Math.random() - 0.5) * 45 + reactiveDetune;
+            this.triggerMusicTone(freq, 0.65, 'sine', 0.095, detune, bendTarget, true);
             if (this.currentTrack === 'act2_drone' && step % 2 === 0) {
-                this.triggerTone(freq * 1.414, 0.45, 'sine', 0.04, -18 + reactiveDetune);
+                this.triggerMusicTone(freq * 1.414, 0.45, 'sine', 0.035, -18 + reactiveDetune, undefined, true);
             }
             return;
         }
 
-        this.triggerTone(freq, 0.3, 'triangle', 0.1, reactiveDetune);
+        this.triggerMusicTone(freq, 0.42, 'sine', 0.1, reactiveDetune, undefined, true);
         if (step % 2 === 0) {
-            this.triggerTone(freq * 0.5, 0.35, 'sine', 0.07);
+            this.triggerMusicTone(freq * 0.5, 0.48, 'triangle', 0.055, 0, undefined, false);
         }
     }
 
-    private triggerTone(
+    private triggerMusicTone(
         freq: number,
         durationSec: number,
         wave: OscillatorType,
@@ -333,6 +391,39 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
         detuneCents = 0,
         endFreq?: number,
         sendToDelay = false
+    ): void {
+        if (!this.ctx || !this.musicFilter) {
+            return;
+        }
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq && endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + durationSec);
+        }
+        osc.detune.setValueAtTime(detuneCents, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+        osc.connect(gain);
+        gain.connect(this.musicFilter);
+        if (sendToDelay && this.delayNode) {
+            gain.connect(this.delayNode);
+        }
+        osc.start(now);
+        osc.stop(now + durationSec + 0.03);
+    }
+
+    private triggerSfxTone(
+        freq: number,
+        durationSec: number,
+        wave: OscillatorType,
+        volume: number,
+        detuneCents = 0,
+        endFreq?: number,
+        pan = 0
     ): void {
         if (!this.ctx || !this.masterGain) {
             return;
@@ -346,12 +437,17 @@ export class WebAudioSynthesizer implements IAudioSynthesizer {
             osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + durationSec);
         }
         osc.detune.setValueAtTime(detuneCents, now);
-        gain.gain.setValueAtTime(volume, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.006);
         gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
         osc.connect(gain);
-        gain.connect(this.masterGain);
-        if (sendToDelay && this.delayNode) {
-            gain.connect(this.delayNode);
+        if (pan !== 0 && typeof this.ctx.createStereoPanner === 'function') {
+            const panner = this.ctx.createStereoPanner();
+            panner.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), now);
+            gain.connect(panner);
+            panner.connect(this.masterGain);
+        } else {
+            gain.connect(this.masterGain);
         }
         osc.start(now);
         osc.stop(now + durationSec + 0.02);

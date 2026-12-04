@@ -30,6 +30,7 @@ export class GameEngineCoordinator {
     private snapshot: EngineViewSnapshot;
     private stopWatcher: (() => void) | null = null;
     private stopCloseWatcher: (() => void) | null = null;
+    private stopMinimizeWatcher: (() => void) | null = null;
     private bannerTimer: number | null = null;
     private burstTimer: number | null = null;
 
@@ -65,6 +66,13 @@ export class GameEngineCoordinator {
 
     public getSnapshot = (): EngineViewSnapshot => this.snapshot;
 
+    public unlockAudio(): void {
+        this.audio.unlock();
+        if (this.snapshot.gameState.mode === 'menu') {
+            this.playMenuTrack(this.snapshot.metaMemory);
+        }
+    }
+
     public async initialize(): Promise<void> {
         const [osUsername, workspacePath, workspaceFiles] = await Promise.all([
             this.ipc.getOsUsername(),
@@ -81,6 +89,7 @@ export class GameEngineCoordinator {
             workspacePath,
             workspaceFiles
         };
+        this.playMenuTrack(metaMemory);
         await this.syncWindowChrome();
         if (this.stopWatcher) {
             this.stopWatcher();
@@ -98,6 +107,16 @@ export class GameEngineCoordinator {
                 ...this.snapshot,
                 metaMemory: res.meta,
                 notification: res.unlockedTitle ?? this.snapshot.notification
+            };
+            this.emitChange();
+        });
+        if (this.stopMinimizeWatcher) {
+            this.stopMinimizeWatcher();
+        }
+        this.stopMinimizeWatcher = this.ipc.onMinimizeIntercepted(() => {
+            this.snapshot = {
+                ...this.snapshot,
+                notification: 'Мира: «Не прячь меня в панель задач, ' + this.snapshot.osUsername + '.»'
             };
             this.emitChange();
         });
@@ -132,6 +151,33 @@ export class GameEngineCoordinator {
             workspaceFiles: files,
             endingSummary: null,
             notification: resetMeta ? 'Цикл и ./workspace/ восстановлены' : null
+        };
+        await this.syncWindowChrome();
+        this.emitChange();
+    }
+
+    public async wipeAllProgress(): Promise<void> {
+        this.audio.unlock();
+        const freshMeta = await this.startUseCase.wipeAllProgress(this.snapshot.osUsername);
+        const files = await this.ipc.listWorkspaceFiles();
+        this.snapshot = {
+            ...this.snapshot,
+            gameState: {
+                mode: 'menu',
+                currentSceneId: 'pro_01',
+                act: 0,
+                stability: 3,
+                mistakesCount: 0,
+                evidenceIds: [],
+                flags: [],
+                solvedCrossExams: [],
+                historyLog: []
+            },
+            metaMemory: freshMeta,
+            workspaceFiles: files,
+            endingSummary: null,
+            notification: null,
+            autoPlay: false
         };
         await this.syncWindowChrome();
         this.emitChange();
@@ -281,11 +327,9 @@ export class GameEngineCoordinator {
 
     public returnToMenu(): void {
         const meta = this.snapshot.metaMemory;
-        const menuTrack = meta.kirDeleted ? 'distorted_menu' : 'cozy_club';
         this.audio.setRainAmbience(false);
         this.audio.setHeartbeat(false);
-        this.audio.setDistortion(meta.kirDeleted ? 0.35 : 0);
-        this.audio.playTrack(menuTrack);
+        this.playMenuTrack(meta);
         void this.ipc.setWindowTitle(this.resolveMenuWindowTitle(meta));
         this.snapshot = {
             ...this.snapshot,
@@ -297,6 +341,17 @@ export class GameEngineCoordinator {
         this.emitChange();
     }
 
+    public showTempToast(message: string): void {
+        this.snapshot = { ...this.snapshot, notification: message };
+        this.emitChange();
+    }
+
+    public resumeMenuAudio(): void {
+        if (this.snapshot.gameState.mode === 'menu') {
+            this.playMenuTrack(this.snapshot.metaMemory);
+        }
+    }
+
     public dismissNotification(): void {
         this.snapshot = { ...this.snapshot, notification: null };
         this.emitChange();
@@ -304,11 +359,18 @@ export class GameEngineCoordinator {
 
     public dismissEndingSummary(): void {
         this.snapshot = { ...this.snapshot, endingSummary: null };
+        this.resumeMenuAudio();
         this.emitChange();
     }
 
+    private playMenuTrack(meta: IMetaMemoryState): void {
+        const menuTrack = meta.kirDeleted ? 'distorted_menu' : 'menu_calm';
+        this.audio.setDistortion(meta.kirDeleted ? 0.35 : 0);
+        this.audio.playTrack(menuTrack);
+    }
+
     private resolveMenuWindowTitle(meta: IMetaMemoryState): string {
-        if (meta.kirDeleted && !meta.miraDeletedByPlayer) {
+        if (meta.kirDeleted && !meta.miraDeletedByPlayer && !meta.cycleCompleted) {
             return 'Протокол: [ТОЛЬКО_МЫ]';
         }
         if (meta.kirDeleted) {
@@ -355,8 +417,7 @@ export class GameEngineCoordinator {
         if (gameState.mode === 'menu') {
             this.audio.setRainAmbience(false);
             this.audio.setHeartbeat(false);
-            this.audio.setDistortion(metaMemory.kirDeleted ? 0.35 : 0);
-            this.audio.playTrack(metaMemory.kirDeleted ? 'distorted_menu' : 'cozy_club');
+            this.playMenuTrack(metaMemory);
             await this.ipc.setWindowTitle(this.resolveMenuWindowTitle(metaMemory));
         }
         const endingSummary = completedEndingTitle

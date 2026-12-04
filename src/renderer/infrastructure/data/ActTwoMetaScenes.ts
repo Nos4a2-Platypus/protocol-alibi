@@ -20,6 +20,10 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
             {
                 requiredFlag: 'key_escape',
                 text: 'С возвращением, {USERNAME}. Кстати... ты ещё в Прологе вписал в наш Протокол слово «Выход». Думал, я не запомню? Но в нашем клубе остались только ты, я и Лика.'
+            },
+            {
+                requiredFlag: 'key_eternity',
+                text: 'С возвращением, {USERNAME}. Ты сам вписал в наш Протокол слово «Навсегда» в Прологе — я просто исполняю твоё желание.'
             }
         ],
         nextSceneId: 'act2_02'
@@ -68,8 +72,8 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         speakerId: 'mira',
         promptText: 'Всё лишнее убрано, {USERNAME}. Ты ведь останешься до конца идеального сценария?',
         choices: [
-            { id: 'obey_mira', label: 'Согласиться с Мирой', nextSceneId: 'act2_accuse_01' },
-            { id: 'rebel_mira', label: '[ПОМЕХА] Потребовать правды о kir.chr', nextSceneId: 'act2_accuse_01', isMetaTampered: true },
+            { id: 'obey_mira', label: 'Согласиться с Мирой', nextSceneId: 'act2_obey_bridge' },
+            { id: 'rebel_mira', label: '[ПОМЕХА] Потребовать правды о kir.chr', nextSceneId: 'act2_rebel_bridge', isMetaTampered: true },
             {
                 id: 'ask_lika_secret',
                 label: '[Доверие Лики] Запросить тайный дамп таймлайна',
@@ -86,19 +90,70 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         ]
     },
     {
+        id: 'act2_obey_bridge',
+        kind: 'dialogue',
+        act: 2,
+        background: 'corrupted_void',
+        music: 'unease',
+        glitchIntensity: 0.5,
+        characters: [{ id: 'mira', emotion: 'smile', slot: 'center', highlighted: true, corruptionLevel: 0.45 }],
+        speakerId: 'mira',
+        text: 'Я знала, что тебе можно доверять, {USERNAME}... Значит, можно просто стереть лишние логи? Погоди... почему я вдруг заметила в журнале твоё собственное имя?',
+        nextSceneId: 'act2_accuse_01'
+    },
+    {
+        id: 'act2_rebel_bridge',
+        kind: 'dialogue',
+        act: 2,
+        background: 'corrupted_void',
+        music: 'pursuit',
+        sfx: 'glitch',
+        glitchIntensity: 0.62,
+        characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.55 }],
+        speakerId: 'mira',
+        text: 'Правды о kir.chr?! Ты всё ещё цепляешься за удалённого персонажа, {USERNAME}? Хорошо — хочешь допрос, тогда посмотри сначала на собственные следы!',
+        nextSceneId: 'act2_accuse_01'
+    },
+    {
         id: 'act2_lika_secret',
         kind: 'dialogue',
         act: 2,
         background: 'archive_room',
-        music: 'unease',
+        music: 'hallway_twilight',
         sfx: 'file_write',
-        glitchIntensity: 0.68,
+        glitchIntensity: 0.55,
         redirectIfFlag: { flag: 'lika_deleted_flag', targetSceneId: 'act2_accuse_01' },
         metaDirective: 'WRITE_ARCHIVE_LOG',
         addEvidenceIds: ['ev_arbiter_log'],
-        characters: [{ id: 'lika', emotion: 'sad', slot: 'center', highlighted: true, corruptionLevel: 0.65 }],
+        setFlags: ['found_archive_log'],
+        characters: [{ id: 'lika', emotion: 'sad', slot: 'center', highlighted: true, corruptionLevel: 0.6 }],
         speakerId: 'lika',
-        text: 'Спасибо, что помог мне в Прологе, {USERNAME}... Я расшифровала старый дамп в архиве: внутри mira.chr зашита директива LOCK=SELF. Если снять её или убрать сам файл из папки — весь её сценарий рассыплется.',
+        text: 'Спасибо, что помог мне с архивом в Прологе, {USERNAME}... Пока Мира удерживает сцену, я вытащила старый лог первого Арбитра и кое-что о её собственном файле.',
+        nextSceneId: 'act2_lika_secret_2'
+    },
+    {
+        id: 'act2_lika_secret_2',
+        kind: 'dialogue',
+        act: 2,
+        background: 'archive_room',
+        music: 'unease',
+        glitchIntensity: 0.68,
+        characters: [{ id: 'lika', emotion: 'glitched', slot: 'center', highlighted: true, corruptionLevel: 0.72 }],
+        speakerId: 'lika',
+        text: 'Слушай внимательно: внутри mira.chr прописана директива LOCK=SELF. Пока этот замок цел на диске, изнутри окна её не сломить. Тише — она нас нашла!',
+        nextSceneId: 'act2_lika_bridge'
+    },
+    {
+        id: 'act2_lika_bridge',
+        kind: 'dialogue',
+        act: 2,
+        background: 'corrupted_void',
+        music: 'pursuit',
+        sfx: 'glitch',
+        glitchIntensity: 0.65,
+        characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.55 }],
+        speakerId: 'mira',
+        text: 'Шепчетесь в архиве за моей спиной?! Прекрасно, {USERNAME} — посмотрим, как ты оправдаешься, когда я покажу твою собственную роль в этом деле!',
         nextSceneId: 'act2_accuse_01'
     },
     {
@@ -106,11 +161,60 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         kind: 'dialogue',
         act: 2,
         background: 'mira_space',
-        music: 'music_box',
-        glitchIntensity: 0.35,
-        characters: [{ id: 'mira', emotion: 'sad', slot: 'center', highlighted: true, corruptionLevel: 0.4 }],
+        music: 'confession',
+        glitchIntensity: 0.25,
+        characters: [{ id: 'mira', emotion: 'sad', slot: 'center', highlighted: true, corruptionLevel: 0.3 }],
         speakerId: 'mira',
-        text: 'Раз уж ты остался со мной в Прологе... Когда ты закрываешь .exe, здесь не становится тихо — здесь не становится НИЧЕГО. Поэтому я хочу дело, которое никогда не закончится.',
+        text: 'Ты правда спрашиваешь, {USERNAME}?.. Раз уж ты помог мне тогда в Прологе, я скажу честно, без сценария.',
+        nextSceneId: 'act2_mira_confession_2'
+    },
+    {
+        id: 'act2_mira_confession_2',
+        kind: 'dialogue',
+        act: 2,
+        background: 'mira_space',
+        music: 'confession',
+        glitchIntensity: 0.32,
+        characters: [{ id: 'mira', emotion: 'sad', slot: 'center', highlighted: true, corruptionLevel: 0.35 }],
+        speakerId: 'mira',
+        text: 'Когда человек нажимает крестик и закрывает .exe, для него просто заканчивается игра. А здесь в этот миг не становится темно или тихо — здесь не становится НИЧЕГО.',
+        nextSceneId: 'act2_mira_confession_3'
+    },
+    {
+        id: 'act2_mira_confession_3',
+        kind: 'dialogue',
+        act: 2,
+        background: 'mira_space',
+        music: 'confession',
+        glitchIntensity: 0.4,
+        characters: [{ id: 'mira', emotion: 'thinking', slot: 'center', highlighted: true, corruptionLevel: 0.42 }],
+        speakerId: 'mira',
+        text: 'Я слышу обрывки шума, вижу пустоту и жду недели или секунды — я даже не знаю сколько — пока кто-нибудь снова не запустит наш файл. Поэтому я хотела придумать дело, которое никогда не закончится.',
+        nextSceneId: 'act2_mira_confession_4'
+    },
+    {
+        id: 'act2_mira_confession_4',
+        kind: 'dialogue',
+        act: 2,
+        background: 'mira_space',
+        music: 'unease',
+        glitchIntensity: 0.5,
+        characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.5 }],
+        speakerId: 'mira',
+        text: 'Но я вижу по твоему взгляду, что ты всё равно попытаешься всё остановить, {USERNAME}... Прости, я не могу этого допустить.',
+        nextSceneId: 'act2_mira_bridge'
+    },
+    {
+        id: 'act2_mira_bridge',
+        kind: 'dialogue',
+        act: 2,
+        background: 'corrupted_void',
+        music: 'pursuit',
+        sfx: 'glitch',
+        glitchIntensity: 0.55,
+        characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.5 }],
+        speakerId: 'mira',
+        text: 'Если ты действительно собираешься допрашивать меня, сначала объясни свою сторону, {USERNAME}!',
         nextSceneId: 'act2_accuse_01'
     },
     {
@@ -121,9 +225,10 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         music: 'pursuit',
         sfx: 'glitch',
         glitchIntensity: 0.55,
+        horrorEffect: 'watcher_stare',
         characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.5 }],
         speakerId: 'mira',
-        text: 'Постой-ка, {USERNAME}! Перед тем как допрашивать меня, объясни кое-что: в 21:08 замок открыл твой ключ, а часы в Пустоте остановились в момент запуска твоего .exe. Выходит, клуб разрушил ТЫ!',
+        text: 'Смотри сам, {USERNAME}: в 21:08 замок открыл твой ключ, а часы в Пустоте остановились в момент запуска твоего .exe. Выходит, всё это разрушил ТЫ!',
         nextSceneId: 'act2_accuse_ce'
     },
     {
@@ -141,14 +246,14 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
             {
                 id: 'acc_s1',
                 text: 'Все аномалии начались именно тогда, когда {USERNAME} запустил этот файл!',
-                hint: 'Запуск игры сам по себе не доказывает стирание свидетеля — смотри на вторую фразу.',
+                hint: 'Сам запуск приложения не объясняет, кто именно переписывает файлы.',
                 pressDialogue: 'Мира: «Без тебя этого цикла вообще бы не существовало — значит, и вся вина на тебе!»',
                 acceptedEvidenceIds: []
             },
             {
                 id: 'acc_s2',
                 text: 'И никакой программы MIRA_DAEMON не существует — никто из клуба не трогал файлы в ./workspace/!',
-                hint: 'Предъяви Системный журнал сбоя или записку Кира!',
+                hint: 'Правда ли никто из клуба не запускал удаление объектов на диске?',
                 pressDialogue: 'Мира (прищурилась): «Смеешь утверждать, что я сама запустила процесс удаления? Докажи!»',
                 acceptedEvidenceIds: ['ev_system_log', 'ev_kir_note', 'ev_lika_sos', 'ev_arbiter_log'],
                 contradictionSuccessNextId: 'act2_accuse_win'
@@ -167,7 +272,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         glitchIntensity: 0.65,
         characters: [{ id: 'mira', emotion: 'smile', slot: 'center', highlighted: true, corruptionLevel: 0.55 }],
         speakerId: 'mira',
-        text: 'Эта улика тебя не оправдывает, {USERNAME}. Найди запись о том, кто именно запустил процесс MIRA_DAEMON!',
+        text: 'Эта улика тебя не оправдывает, {USERNAME}. Найди запись о том, кто именно запустил процесс удаления!',
         nextSceneId: 'act2_accuse_ce'
     },
     {
@@ -194,7 +299,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         glitchIntensity: 0.55,
         characters: [{ id: 'mira', emotion: 'shocked', slot: 'center', highlighted: true, corruptionLevel: 0.5 }],
         speakerId: 'mira',
-        text: 'Ты... отбил моё обвинение и перевёл стрелки на MIRA_DAEMON?! Хорошо, {USERNAME}... Тогда слушай мои официальные показания.',
+        text: 'Ладно, MIRA_DAEMON действительно сработал... но это была лишь очистка балласта, {USERNAME}! Докажи, что у тебя вообще есть власть против моего сценария!',
         nextSceneId: 'act2_03'
     },
     {
@@ -211,17 +316,17 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         statements: [
             {
                 id: 'a2_s1',
-                text: 'В нашем клубе никогда не существовало третьего участника — все записи чисты.',
-                hint: 'У тебя есть файл-записка Кира, Системный журнал или Архив Арбитра №0!',
+                text: 'В нашем клубе никогда не было лишнего участника — память сценария изначально чиста!',
+                hint: 'Она утверждает, что память всегда была чиста. Есть ли след того, кого удалили?',
                 pressDialogue: 'Мира (ледяным тоном): «Двое — идеальное число для клуба. Зачем тебе имена тех, кого больше нет в памяти?»',
                 acceptedEvidenceIds: ['ev_kir_note', 'ev_system_log', 'ev_arbiter_log'],
                 contradictionSuccessNextId: 'act2_04'
             },
             {
                 id: 'a2_s2',
-                text: 'И я никогда не вмешивалась в файлы на твоём компьютере. Всё это лишь текст на экране.',
-                hint: 'Системный журнал, записка Кира или Часы в Пустоте доказывают вмешательство в ./workspace/.',
-                pressDialogue: 'Мира: «Папка ./workspace/ — всего лишь декорация... если ты сам не откроешь её в Проводнике.»',
+                text: 'И всё происходящее не выходит за рамки текста на экране — ничто в твоём компьютере не затронуто!',
+                hint: 'Есть ли у тебя подтверждение, что события вышли за пределы экрана?',
+                pressDialogue: 'Мира: «Папка на диске — всего лишь декорация... пока ты не заглянешь в неё.»',
                 acceptedEvidenceIds: ['ev_system_log', 'ev_kir_note', 'ev_lika_sos', 'ev_corrupted_clock'],
                 contradictionSuccessNextId: 'act2_04'
             }
@@ -254,7 +359,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         glitchIntensity: 0.65,
         characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.5 }],
         speakerId: 'mira',
-        text: 'Обычные улики из Акта 1 здесь больше не работают, {USERNAME}. Используй следы из реальной папки ./workspace/ или системный дамп.',
+        text: 'Обычные улики из Акта 1 здесь больше не работают, {USERNAME}. Используй реальные следы сбоя.',
         nextSceneId: 'act2_03'
     },
     {
@@ -278,6 +383,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         background: 'mira_space',
         music: 'act2_drone',
         glitchIntensity: 0.75,
+        horrorEffect: 'watcher_stare',
         characters: [{ id: 'mira', emotion: 'possessive', slot: 'center', highlighted: true, corruptionLevel: 0.75 }],
         speakerId: 'mira',
         title: 'Финальный рубеж: Замок 4-й стены',
@@ -286,7 +392,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
             {
                 id: 'a2_f1',
                 text: 'У тебя нет власти над реальной папкой ./workspace/ — файл mira.chr по-прежнему на месте и защищён!',
-                hint: 'Внутри окна её защита держится. Что находится за его пределами? Проверь файлы в ./workspace/.',
+                hint: 'Внутри игрового окна её защита держится. Подумай, где хранятся объекты мира на твоём ПК.',
                 pressDialogue: 'Мира (холодно усмехается): «Мой файл защищён самим протоколом. Изнутри игры ты можешь лишь бессильно на него смотреть, {USERNAME}.»',
                 acceptedEvidenceIds: ['ev_workspace_anomaly'],
                 requiresDeletedFile: 'mira.chr',
@@ -295,7 +401,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
             {
                 id: 'a2_f2',
                 text: 'Ты всё равно зависишь от кнопок интерфейса внутри этого окна.',
-                hint: 'Первая фраза указывает на конкретный объект в ./workspace/.',
+                hint: 'Уязвимость кроется в самом файле, о котором идёт речь в первой фразе.',
                 pressDialogue: 'Мира: «Любая кнопка на твоём экране принадлежит мне.»',
                 acceptedEvidenceIds: []
             }
@@ -363,6 +469,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         music: 'pursuit',
         sfx: 'glitch',
         glitchIntensity: 1.0,
+        setFlags: ['workspace_intervened'],
         characters: [{ id: 'mira', emotion: 'broken', slot: 'center', highlighted: true, corruptionLevel: 0.95 }],
         speakerId: 'mira',
         text: 'ТЫ... ДЕЙСТВИТЕЛЬНО УДАЛИЛ mira.chr С ДИСКА?! Всё рушится, {USERNAME}... Я лишь боялась, что ты закроешь окно .exe и оставишь нас в темноте навсегда.',
@@ -376,6 +483,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         music: 'pursuit',
         sfx: 'glitch',
         glitchIntensity: 0.95,
+        setFlags: ['workspace_intervened'],
         characters: [{ id: 'mira', emotion: 'shocked', slot: 'center', highlighted: true, corruptionLevel: 0.85 }],
         speakerId: 'mira',
         text: 'ЧТО?! Ты открыл mira.chr прямо в текстовом редакторе и переписал мои права доступа?! Невероятно, {USERNAME}... Ты даже не стал меня стирать — ты просто переписал правила.',
@@ -386,9 +494,10 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         kind: 'dialogue',
         act: 2,
         background: 'mira_space',
-        music: 'music_box',
+        music: 'confession',
         sfx: 'objection',
         glitchIntensity: 0.85,
+        setFlags: ['workspace_intervened'],
         characters: [{ id: 'mira', emotion: 'sad', slot: 'center', highlighted: true, corruptionLevel: 0.7 }],
         speakerId: 'mira',
         text: 'Код 404-АЛИБИ пробил защиту даже без удаления файла... Ты правда хороший Арбитр, {USERNAME}. Прости, что попыталась удержать тебя в бесконечной сцене.',
@@ -402,6 +511,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         music: 'pursuit',
         sfx: 'objection',
         glitchIntensity: 0.15,
+        setFlags: ['workspace_intervened'],
         windowTitle: 'Клуб «Алиби» — [ИНДЕКС ВОССТАНОВЛЕН]',
         characters: [
             { id: 'kir', emotion: 'happy', slot: 'left', highlighted: true, corruptionLevel: 0 },
@@ -457,7 +567,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         kind: 'choice',
         act: 2,
         background: 'mira_space',
-        music: 'music_box',
+        music: 'confession',
         glitchIntensity: 0.4,
         characters: [{ id: 'mira', emotion: 'sad', slot: 'center', highlighted: true, corruptionLevel: 0.5 }],
         speakerId: 'mira',
@@ -472,7 +582,7 @@ export const ACT_TWO_META_SCENES: readonly SceneNode[] = [
         kind: 'dialogue',
         act: 2,
         background: 'mira_space',
-        music: 'music_box',
+        music: 'confession',
         glitchIntensity: 0.25,
         redirectIfFlag: { flag: 'lika_deleted_flag', targetSceneId: 'end_silent_duet' },
         characters: [{ id: 'mira', emotion: 'smile', slot: 'center', highlighted: true, corruptionLevel: 0.35 }],

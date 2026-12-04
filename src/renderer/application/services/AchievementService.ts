@@ -60,7 +60,7 @@ export function evaluateAchievementsOnScene(
     if (state.flags.includes('kir_pressed_time') && state.solvedCrossExams.includes('act2_accuse_ce')) {
         unlock('press_master');
     }
-    if (scene.id === 'act2_edit_break' || scene.id === 'act2_soft_break') {
+    if (scene.id === 'act2_edit_break' || scene.id === 'act2_true_break') {
         unlock('self_taught_hacker');
     }
     if (scene.id === 'end_secret_kir') {

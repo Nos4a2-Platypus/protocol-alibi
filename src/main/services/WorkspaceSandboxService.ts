@@ -124,17 +124,25 @@ export class WorkspaceSandboxService implements IWorkspaceSandbox {
     }
 
     private async readEntrySafely(name: string): Promise<MetaFileEntry | null> {
-        try {
-            const fullPath = this.resolveSafeFilePath(name);
-            const stat = await fs.stat(fullPath);
-            if (!stat.isFile()) {
+        const fullPath = this.resolveSafeFilePath(name);
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+            try {
+                const stat = await fs.stat(fullPath);
+                if (!stat.isFile()) {
+                    return null;
+                }
+                const content = await fs.readFile(fullPath, 'utf-8');
+                return { name, content, modifiedAtMs: stat.mtimeMs };
+            } catch (err) {
+                const code = (err as NodeJS.ErrnoException)?.code;
+                if ((code === 'EBUSY' || code === 'EPERM') && attempt < 2) {
+                    await new Promise((resolve) => setTimeout(resolve, 45));
+                    continue;
+                }
                 return null;
             }
-            const content = await fs.readFile(fullPath, 'utf-8');
-            return { name, content, modifiedAtMs: stat.mtimeMs };
-        } catch {
-            return null;
         }
+        return null;
     }
 
     private resolveSafeFilePath(fileName: string): string {

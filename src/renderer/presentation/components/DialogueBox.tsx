@@ -26,6 +26,48 @@ const SPEAKER_NAMES: Record<CharacterId, string> = {
 
 const GLITCH_GLYPHS = ['█', '▓', '░', '?', '#'];
 
+const KEYWORD_PATTERN =
+    /(\[ТОЛЬКО_МЫ\]|\[УДАЛЕНО\]|\[ОШИБКА: LIKA\.CHR\]|MIRA_DAEMON|MIRA_PROTOCOL\.txt|mira\.chr|lika\.chr|kir\.chr|kir_last_note\.txt|lika_sos\.txt|archive_prev_arbiter\.log|404-АЛИБИ|\.\/workspace\/)/g;
+const KEYWORD_EXACT =
+    /^(?:\[ТОЛЬКО_МЫ\]|\[УДАЛЕНО\]|\[ОШИБКА: LIKA\.CHR\]|MIRA_DAEMON|MIRA_PROTOCOL\.txt|mira\.chr|lika\.chr|kir\.chr|kir_last_note\.txt|lika_sos\.txt|archive_prev_arbiter\.log|404-АЛИБИ|\.\/workspace\/)$/;
+
+function computeCharDelay(prevChar: string, currentChar: string, baseMs: number): number {
+    if (prevChar === ',' || prevChar === ';') {
+        return baseMs + 105;
+    }
+    if (prevChar === '—') {
+        return baseMs + 220;
+    }
+    if ((prevChar === '.' || prevChar === '!' || prevChar === '?') && currentChar !== '.') {
+        return baseMs + 190;
+    }
+    return baseMs;
+}
+
+function renderHighlightedText(text: string) {
+    const parts = text.split(KEYWORD_PATTERN);
+    return parts.map((part, idx) => {
+        if (!part) {
+            return null;
+        }
+        if (part === '404-АЛИБИ') {
+            return (
+                <span key={idx} className="kw-code">
+                    {part}
+                </span>
+            );
+        }
+        if (KEYWORD_EXACT.test(part)) {
+            return (
+                <span key={idx} className="kw-corrupt">
+                    {part}
+                </span>
+            );
+        }
+        return part;
+    });
+}
+
 export function DialogueBox({
     speakerId,
     speakerNameOverride,
@@ -64,12 +106,15 @@ export function DialogueBox({
             setVisibleChars(resolvedText.length);
             return;
         }
+        const prevChar = visibleChars > 0 ? (resolvedText[visibleChars - 1] ?? '') : '';
+        const currentChar = resolvedText[visibleChars] ?? '';
+        const delay = computeCharDelay(prevChar, currentChar, textSpeedMs);
         const timer = window.setTimeout(() => {
             setVisibleChars((prev) => prev + 1);
             if (visibleChars % 3 === 0) {
                 onTypeTickRef.current(speakerId);
             }
-        }, textSpeedMs);
+        }, delay);
         return () => window.clearTimeout(timer);
     }, [visibleChars, resolvedText, textSpeedMs, speakerId, ctrlHeld]);
 
@@ -119,11 +164,11 @@ export function DialogueBox({
     }, [autoPlay, ctrlHeld, isCrossExamIntro, visibleChars, resolvedText.length]);
 
     const handleInteract = useCallback(() => {
-        if (isCrossExamIntro) {
-            return;
-        }
         if (visibleChars < resolvedText.length) {
             setVisibleChars(resolvedText.length);
+            return;
+        }
+        if (isCrossExamIntro) {
             return;
         }
         onAdvanceRef.current();
@@ -177,42 +222,54 @@ export function DialogueBox({
         <div
             className="dialogue-box"
             onClick={handleInteract}
-            style={compact ? { minHeight: 74, padding: '8px 18px', bottom: 10 } : undefined}
+            style={compact ? { bottom: 10 } : undefined}
         >
-            <div
-                className="speaker-tag"
-                style={compact ? { marginBottom: 4, fontSize: 12, padding: '2px 10px' } : undefined}
-            >
-                {speakerLabel}
-            </div>
-            <div
-                className="dialogue-text"
-                style={compact ? { fontSize: 15, lineHeight: 1.35, minHeight: 24 } : undefined}
-            >
-                {displayText}
-            </div>
-            {!isCrossExamIntro && (
-                <div className="dialogue-hint" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 6 }}>
-                    {ctrlHeld ? (
-                        <>
-                            <UiIcon name="auto" size={12} color="#38bdf8" />
-                            <span style={{ color: '#38bdf8' }}>Пропуск (Ctrl)</span>
-                        </>
-                    ) : visibleChars < resolvedText.length ? (
-                        <span>Клик — ускорить текст</span>
-                    ) : autoPlay ? (
-                        <>
-                            <UiIcon name="auto" size={12} />
-                            <span>Авто-чтение активно</span>
-                        </>
-                    ) : (
-                        <>
-                            <span>Клик, Пробел или Ctrl (пропуск)</span>
-                            <UiIcon name="next" size={12} />
-                        </>
-                    )}
+            <div className="dialogue-header">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span className="speaker-tag">{speakerLabel}</span>
+                    <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                        {glitchIntensity > 0.45 ? '● STREAM_UNSTABLE' : '● REC // АРБИТР'}
+                    </span>
                 </div>
-            )}
+                <span className="widget-dots">
+                    <i />
+                    <i />
+                    <i />
+                </span>
+            </div>
+            <div
+                className="dialogue-content"
+                style={compact ? { padding: '6px 16px 8px' } : undefined}
+            >
+                <div
+                    className="dialogue-text"
+                    style={compact ? { fontSize: 14, lineHeight: 1.32, minHeight: 20 } : undefined}
+                >
+                    {renderHighlightedText(displayText)}
+                </div>
+                {!isCrossExamIntro && (
+                    <div className="dialogue-hint" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 6 }}>
+                        {ctrlHeld ? (
+                            <>
+                                <UiIcon name="auto" size={12} color="#38bdf8" />
+                                <span style={{ color: '#38bdf8' }}>Пропуск (Ctrl)</span>
+                            </>
+                        ) : visibleChars < resolvedText.length ? (
+                            <span>Клик — ускорить текст</span>
+                        ) : autoPlay ? (
+                            <>
+                                <UiIcon name="auto" size={12} />
+                                <span>Авто-чтение активно</span>
+                            </>
+                        ) : (
+                            <>
+                                <span>Клик, Пробел или Ctrl (пропуск)</span>
+                                <UiIcon name="next" size={12} />
+                            </>
+                        )}
+                    </div>
+                )}
+            </div>
         </div>
     );
 }

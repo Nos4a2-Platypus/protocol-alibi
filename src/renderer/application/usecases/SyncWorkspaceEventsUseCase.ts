@@ -2,6 +2,7 @@ import type { WorkspaceWatchEvent } from '../../../shared/dto/MetaFileDto';
 import type { IAudioSynthesizer } from '../../domain/contracts/IAudioSynthesizer';
 import type { IGameStateRepository } from '../../domain/contracts/IGameStateRepository';
 import type { IGameState, IMetaMemoryState } from '../../domain/types/GameStateTypes';
+import { grantAchievement } from '../services/AchievementService';
 import type { AdvanceDialogueUseCase, SceneTransitionResult } from './AdvanceDialogueUseCase';
 
 export class SyncWorkspaceEventsUseCase {
@@ -54,7 +55,8 @@ export class SyncWorkspaceEventsUseCase {
             return {
                 ...transition,
                 objectionBanner: 'КИР ВОССТАНОВЛЕН ИЗ БЭКАПА!',
-                notification: 'ОБНАРУЖЕНО ВОССТАНОВЛЕНИЕ kir.chr В ./workspace/!'
+                notification:
+                    transition.notification ?? 'ОБНАРУЖЕНО ВОССТАНОВЛЕНИЕ kir.chr В ./workspace/!'
             };
         }
 
@@ -105,14 +107,7 @@ export class SyncWorkspaceEventsUseCase {
         }
 
         const miraFile = event.files.find((file) => file.name.toLowerCase() === 'mira.chr');
-        const inActTwoBreakWindow =
-            isPlayableMain &&
-            (state.currentSceneId === 'act2_04' ||
-                state.currentSceneId === 'act2_05' ||
-                state.currentSceneId === 'act2_soft_hint' ||
-                state.currentSceneId === 'act2_soft_hint_nolika');
-
-        if (inActTwoBreakWindow && !miraFile && !updatedMeta.miraDeletedByPlayer) {
+        if (isActTwoActive && !miraFile && !updatedMeta.miraDeletedByPlayer) {
             updatedMeta = { ...updatedMeta, miraDeletedByPlayer: true };
             this.audio.playSfx('objection');
             const transition = await this.advanceUseCase.transitionToScene(
@@ -124,7 +119,8 @@ export class SyncWorkspaceEventsUseCase {
             return {
                 ...transition,
                 objectionBanner: 'ФАЙЛ mira.chr УДАЛЁН!',
-                notification: 'ОБНАРУЖЕНО ВНЕШНЕЕ УДАЛЕНИЕ mira.chr ИЗ ./workspace/!'
+                notification:
+                    transition.notification ?? 'ОБНАРУЖЕНО ВНЕШНЕЕ УДАЛЕНИЕ mira.chr ИЗ ./workspace/!'
             };
         }
 
@@ -143,13 +139,14 @@ export class SyncWorkspaceEventsUseCase {
                 return {
                     ...transition,
                     objectionBanner: 'ПРАВА mira.chr ПЕРЕПИСАНЫ!',
-                    notification: 'ОБНАРУЖЕНА ПРАВКА mira.chr В ./workspace/!'
+                    notification:
+                        transition.notification ?? 'ОБНАРУЖЕНА ПРАВКА mira.chr В ./workspace/!'
                 };
             }
         }
 
         const rulesFile = event.files.find((file) => file.name.toLowerCase() === 'club_rules.txt');
-        if (inActTwoBreakWindow && rulesFile && rulesFile.content.toUpperCase().includes('404-АЛИБИ')) {
+        if (isActTwoActive && rulesFile && rulesFile.content.toUpperCase().includes('404-АЛИБИ')) {
             this.audio.playSfx('objection');
             const transition = await this.advanceUseCase.transitionToScene(
                 'act2_soft_break',
@@ -157,10 +154,18 @@ export class SyncWorkspaceEventsUseCase {
                 updatedMeta,
                 username
             );
+            const achRes = grantAchievement(transition.metaMemory, 'self_taught_hacker');
+            if (achRes.unlockedTitle) {
+                this.stateRepo.saveMetaMemory(achRes.meta);
+            }
             return {
                 ...transition,
+                metaMemory: achRes.meta,
                 objectionBanner: 'КОД 404-АЛИБИ ПРИНЯТ!',
-                notification: 'КОД 404-АЛИБИ ВПИСАН В УСТАВ КЛУБА!'
+                notification:
+                    achRes.unlockedTitle ??
+                    transition.notification ??
+                    'КОД 404-АЛИБИ ВПИСАН В УСТАВ КЛУБА!'
             };
         }
 

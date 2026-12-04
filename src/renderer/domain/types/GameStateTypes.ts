@@ -8,6 +8,7 @@ export interface IMetaMemoryState {
     kirSavedByPlayer?: boolean;
     likaDeleted?: boolean;
     likaCorrupted?: boolean;
+    cycleCompleted?: boolean;
     playerInspectedWorkspace: boolean;
     unlockedEndings: string[];
     unlockedAchievements?: string[];
